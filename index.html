@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14224a">
-<meta name="app-version" content="v2.3">
+<meta name="app-version" content="v2.4">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon-192-v1.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
@@ -112,6 +112,26 @@ button,a,input,select{font:inherit;color:inherit}
 /* Controls */
 .ctrl-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--tray);border:1px solid var(--line)}
 .ctrl-group{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ctrl-group.gbox{padding:4px 7px 4px 9px;border-radius:12px;border:1px solid var(--g-bd,var(--line));background:var(--g-bg,var(--card))}
+.ctrl-group.gbox .ctrl-lbl{color:var(--g-ac,var(--sub));font-weight:900;margin-right:3px}
+.ctrl-group.gbox .btn{border-color:var(--g-bd,var(--line));background:rgba(255,255,255,.85)}
+.ctrl-group.gbox .btn.on{background:var(--g-ac,var(--accent-warm));border-color:var(--g-ac,var(--accent-warm));color:#fff}
+body.dark .ctrl-group.gbox .btn{background:rgba(20,27,42,.72)}
+
+.grp-acc{--g-bg:#faeae6;--g-bd:#ecc9bf;--g-ac:#b4432a}
+.grp-sol{--g-bg:#e8f0fb;--g-bd:#c6d9f4;--g-ac:#255599}
+.grp-tr{--g-bg:#f0ecfa;--g-bd:#d6ccf0;--g-ac:#6146a8}
+.grp-lh{--g-bg:#faf0e0;--g-bd:#e8d0ac;--g-ac:#a85d18}
+.grp-view{--g-bg:#e7f4ec;--g-bd:#c0e2cd;--g-ac:#1f754a}
+.grp-layout{--g-bg:#eceff4;--g-bd:#cfd7e3;--g-ac:#495a72}
+
+body.dark .grp-acc{--g-bg:rgba(217,91,67,.16);--g-bd:rgba(217,91,67,.38);--g-ac:#e0664d}
+body.dark .grp-sol{--g-bg:rgba(82,148,255,.16);--g-bd:rgba(82,148,255,.38);--g-ac:#4c8ce8}
+body.dark .grp-tr{--g-bg:rgba(155,123,245,.16);--g-bd:rgba(155,123,245,.38);--g-ac:#8b6be0}
+body.dark .grp-lh{--g-bg:rgba(227,154,68,.16);--g-bd:rgba(227,154,68,.38);--g-ac:#cc822b}
+body.dark .grp-view{--g-bg:rgba(46,184,114,.16);--g-bd:rgba(46,184,114,.38);--g-ac:#289c62}
+body.dark .grp-layout{--g-bg:rgba(138,158,186,.16);--g-bd:rgba(138,158,186,.35);--g-ac:#6c809c}
+
 .ctrl-lbl{font-size:12.5px;font-weight:800;color:var(--sub);margin-right:2px}
 .ctrl-sep{width:1px;height:22px;background:var(--line);margin:0 3px}
 .bpm-range{width:95px;accent-color:var(--accent-warm);cursor:pointer}
@@ -297,7 +317,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     <div class="brand">
       <img src="icon-192-v1.png" alt="轉譜">
       <h1>轉譜</h1>
-      <span class="ver">v2.3</span>
+      <span class="ver">v2.4</span>
       <span class="brand-sub">924 首自有鋼琴雙手簡譜＋和弦庫</span>
     </div>
     <div class="top-tools">
@@ -380,33 +400,29 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     </div>
 
     <div class="ctrl-strip">
-      <div class="ctrl-group">
+      <div class="ctrl-group gbox grp-acc">
         <span class="ctrl-lbl">升降</span>
         <button type="button" class="btn sm on" data-acc-mode="normal">正常</button>
         <button type="button" class="btn sm" data-acc-mode="natural">無升降（純白鍵）</button>
       </div>
-      <div class="ctrl-sep"></div>
-      <div class="ctrl-group">
+      <div class="ctrl-group gbox grp-sol">
         <span class="ctrl-lbl">唱名</span>
         <button type="button" class="btn sm on" data-solfege="movable">首調</button>
         <button type="button" class="btn sm" data-solfege="fixed">固定調(1=C)</button>
       </div>
-      <div class="ctrl-sep"></div>
-      <div class="ctrl-group">
+      <div class="ctrl-group gbox grp-tr">
         <span class="ctrl-lbl">移調</span>
         <button type="button" class="btn sm" id="btnTransDown">−1</button>
         <button type="button" class="btn sm" id="btnTransReset" title="還原原調">原調</button>
         <button type="button" class="btn sm" id="btnTransUp">+1</button>
       </div>
-      <div class="ctrl-sep"></div>
-      <div class="ctrl-group">
+      <div class="ctrl-group gbox grp-lh">
         <span class="ctrl-lbl">左手</span>
         <button type="button" class="btn sm on" data-lhmode="orig">原譜</button>
         <button type="button" class="btn sm" data-lhmode="chord">和弦（柱式）</button>
         <button type="button" class="btn sm" data-lhmode="arp">和弦（分解）</button>
       </div>
-      <div class="ctrl-sep"></div>
-      <div class="ctrl-group">
+      <div class="ctrl-group gbox grp-view">
         <span class="ctrl-lbl">顯示</span>
         <button type="button" class="btn sm on" data-handview="both">雙手</button>
         <button type="button" class="btn sm" data-handview="rh">只看右手</button>
@@ -414,15 +430,13 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         <button type="button" class="btn sm on" id="btnToggleChords">和弦標記</button>
         <button type="button" class="btn sm on" id="btnToggleRhTint">右手底色</button>
       </div>
-      <div class="ctrl-sep"></div>
-      <div class="ctrl-group">
+      <div class="ctrl-group gbox grp-layout">
         <span class="ctrl-lbl">每行小節</span>
         <button type="button" class="btn sm" data-mpr="2">2</button>
         <button type="button" class="btn sm" data-mpr="3">3</button>
         <button type="button" class="btn sm on" data-mpr="4">4</button>
       </div>
-      <div class="ctrl-sep"></div>
-      <div class="ctrl-group">
+      <div class="ctrl-group gbox grp-layout">
         <span class="ctrl-lbl">字級</span>
         <button type="button" class="btn sm" data-nsize="18">小</button>
         <button type="button" class="btn sm on" data-nsize="21">中</button>
@@ -1949,7 +1963,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     prefs.transpose = 0; selectedEv = null; renderSheet(); renderLibrary();
   });
   document.getElementById("btnExportJson").addEventListener("click", function() {
-    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.3", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
+    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.4", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a"); a.href = url; a.download = "zhuanpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
