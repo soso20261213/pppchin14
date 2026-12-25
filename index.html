@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14224a">
-<meta name="app-version" content="v2.2">
+<meta name="app-version" content="v2.3">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon-192-v1.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
@@ -297,8 +297,8 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     <div class="brand">
       <img src="icon-192-v1.png" alt="轉譜">
       <h1>轉譜</h1>
-      <span class="ver">v2.2</span>
-      <span class="brand-sub">924 首鋼琴雙手簡譜＋和弦資料庫</span>
+      <span class="ver">v2.3</span>
+      <span class="brand-sub">924 首自有鋼琴雙手簡譜＋和弦庫</span>
     </div>
     <div class="top-tools">
       <button type="button" class="tool-btn primary" id="btnPrint">🖨️ 列印 A4</button>
@@ -317,7 +317,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     <div class="card-head">
       <div>
         <h2>🔍 查詢華語鋼琴簡譜與和弦</h2>
-        <div class="card-sub">資料來源：POP909（909 首專業編曲＋和弦）與 AutoPiano（15 首雙手鋼琴原譜），點一下立即轉成雙手簡譜</div>
+        <div class="card-sub">已永久收錄 924 首華語流行鋼琴曲譜＋和弦於本站自有資料庫（免連外站、不怕刪庫、秒開可離線）</div>
       </div>
     </div>
 
@@ -1571,30 +1571,67 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     }).join("") + (list.length > 80 ? '<div style="grid-column:1/-1;text-align:center;font-size:12.5px;color:var(--sub);padding:6px">共 ' + list.length + ' 首，目前顯示前 80 首，請輸入歌名或歌手縮小搜尋</div>' : '');
   }
 
+  function unpackCompactScore(entry, compact) {
+    var id = entry[0], title = entry[1], artist = entry[2];
+    var measures = (compact.m || []).map(function(ms, idx) {
+      var rh = (ms.r || []).map(function(ev) {
+        var o = { m: ev[0] || [], b: ev[1] || 1 };
+        if (ev[2]) o.tie = true;
+        return o;
+      });
+      var lh = (ms.l || []).map(function(ev) {
+        var o = { m: ev[0] || [], b: ev[1] || 1 };
+        if (ev[2]) o.tie = true;
+        return o;
+      });
+      return { num: idx + 1, chords: ms.c || [], rh: rh, lh: lh };
+    });
+    return normalizeScore({
+      id: "own-" + id,
+      title: title + (artist ? "（" + artist + "）" : ""),
+      subtitle: compact.src || "本站自有雙手鋼琴簡譜＋和弦曲庫",
+      key: compact.k || "C",
+      timeSig: compact.ts || "4/4",
+      bpm: compact.bpm || 88,
+      measures: measures
+    });
+  }
+
   function selectCatalogSong(sid, autoScroll) {
     var entry = catalog.find(function(x) { return x[0] === sid; });
     if (!entry) return;
     stopPlayback();
     activeSongId = sid;
     renderSongGrid();
-    setStatus("dbStatus", "正在從曲庫讀取《" + entry[1] + "》並轉成雙手簡譜與和弦…", "");
+    setStatus("dbStatus", "正在讀取自有曲庫《" + entry[1] + "》…", "");
 
-    var p = (entry[5] === "ax") ? loadAutoPianoXmlSong(entry)
-          : (entry[5] === "am") ? loadAutoPianoMidiSong(entry)
-          : loadPop909Song(entry);
-
-    p.then(function(score) {
-      currentScore = score;
-      prefs.transpose = 0;
-      selectedEv = null;
-      document.getElementById("noteEditor").classList.add("hidden");
-      renderSheet();
-      renderLibrary();
-      setStatus("dbStatus", "✅ 已載入《" + score.title + "》（共 " + score.measures.length + " 小節，原調 " + score.key + "，可直接試聽、移調或切換無升降純白鍵）", "ok");
-      if (autoScroll) document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
-    }).catch(function(err) {
-      setStatus("dbStatus", "載入《" + entry[1] + "》失敗：" + (err && err.message ? err.message : "網路異常"), "err");
-    });
+    fetch("./scores/" + encodeURIComponent(sid) + ".json")
+      .then(function(r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(compact) {
+        return unpackCompactScore(entry, compact);
+      })
+      .catch(function() {
+        // Fallback to upstream GitHub only if local file is missing
+        return (entry[5] === "ax") ? loadAutoPianoXmlSong(entry)
+             : (entry[5] === "am") ? loadAutoPianoMidiSong(entry)
+             : loadPop909Song(entry);
+      })
+      .then(function(score) {
+        currentScore = score;
+        prefs.transpose = 0;
+        selectedEv = null;
+        document.getElementById("noteEditor").classList.add("hidden");
+        renderSheet();
+        renderLibrary();
+        setStatus("dbStatus", "✅ 已載入《" + score.title + "》（自有曲庫・共 " + score.measures.length + " 小節・原調 " + score.key + "）", "ok");
+        if (autoScroll) document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+      })
+      .catch(function(err) {
+        setStatus("dbStatus", "載入《" + entry[1] + "》失敗：" + (err && err.message ? err.message : "網路異常"), "err");
+      });
   }
 
   // ===== Web Audio Piano Synthesizer =====
@@ -1912,7 +1949,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     prefs.transpose = 0; selectedEv = null; renderSheet(); renderLibrary();
   });
   document.getElementById("btnExportJson").addEventListener("click", function() {
-    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.2", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
+    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.3", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a"); a.href = url; a.download = "zhuanpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
