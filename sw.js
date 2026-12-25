@@ -1,6 +1,6 @@
 // 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App
 const PREFIX = 'xian-zhuanpu-';
-const CACHE = 'xian-zhuanpu-v1';
+const CACHE = 'xian-zhuanpu-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest?v=1', './icon-192-v1.png', './icon-512-v1.png', './apple-touch-icon-v1.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

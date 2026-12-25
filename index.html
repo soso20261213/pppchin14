@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14224a">
-<meta name="app-version" content="v1.0">
+<meta name="app-version" content="v1.1">
 <link rel="manifest" href="manifest.webmanifest?v=1">
 <link rel="icon" href="icon-192-v1.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
@@ -302,7 +302,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     <div class="brand">
       <img src="icon-192-v1.png" alt="轉譜">
       <h1>轉譜</h1>
-      <span class="ver">v1.0</span>
+      <span class="ver">v1.1</span>
       <span class="brand-sub">五線譜 ➔ 鋼琴雙手簡譜</span>
     </div>
     <div class="top-tools">
@@ -430,6 +430,12 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     </div>
 
     <div class="ctrl-strip">
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">升降</span>
+        <button type="button" class="btn sm on" data-acc-mode="normal">正常</button>
+        <button type="button" class="btn sm" data-acc-mode="natural">無升降（純白鍵）</button>
+      </div>
+      <div class="ctrl-sep"></div>
       <div class="ctrl-group">
         <span class="ctrl-lbl">唱名</span>
         <button type="button" class="btn sm on" data-solfege="movable">首調</button>
@@ -740,6 +746,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   // ===== State =====
   var prefs = {
     theme: "light",
+    noAccidental: false,
     solfege: "movable",
     transpose: 0,
     handView: "both",
@@ -878,10 +885,36 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     var origPc = parseKeyPc(currentScore.key);
     var playPc = ((origPc + prefs.transpose) % 12 + 12) % 12;
     var keyDef = getKeyDefByPc(playPc);
-    if (prefs.solfege === "fixed") {
-      return { tonicPc: 0, label: "1 = C（固定調，原調 " + keyDef.name + "）", preferFlat: keyDef.preferFlat, transpose: prefs.transpose };
+    if (prefs.noAccidental) {
+      return {
+        tonicPc: playPc,
+        label: "1 = C（無升降・純白鍵" + (origPc !== 0 ? "，原調 " + currentScore.key : "") + "）",
+        preferFlat: keyDef.preferFlat,
+        transpose: prefs.transpose,
+        noAccidental: true
+      };
     }
-    return { tonicPc: playPc, label: "1 = " + keyDef.name + (prefs.transpose ? "（移調 " + (prefs.transpose > 0 ? "+" : "") + prefs.transpose + "）" : ""), preferFlat: keyDef.preferFlat, transpose: prefs.transpose };
+    if (prefs.solfege === "fixed") {
+      return { tonicPc: 0, label: "1 = C（固定調，原調 " + keyDef.name + "）", preferFlat: keyDef.preferFlat, transpose: prefs.transpose, noAccidental: false };
+    }
+    return { tonicPc: playPc, label: "1 = " + keyDef.name + (prefs.transpose ? "（移調 " + (prefs.transpose > 0 ? "+" : "") + prefs.transpose + "）" : ""), preferFlat: keyDef.preferFlat, transpose: prefs.transpose, noAccidental: false };
+  }
+
+  function midiToDisplayJianpu(storedMidi, effKey) {
+    var jp = midiToJianpu(storedMidi + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
+    if (effKey.noAccidental) {
+      return { deg: jp.deg, acc: 0, oct: jp.oct };
+    }
+    return jp;
+  }
+
+  function getPlaybackMidi(storedMidi) {
+    var effKey = getEffectiveKey();
+    if (!effKey.noAccidental) {
+      return Math.max(21, Math.min(108, storedMidi + prefs.transpose));
+    }
+    var jp = midiToDisplayJianpu(storedMidi, effKey);
+    return jianpuToMidi(jp.deg, 0, jp.oct, 0);
   }
 
   function midiToJianpu(midi, tonicPc, preferFlat) {
@@ -956,7 +989,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         '<span class="jp-lo-dots"></span>' +
       '</span>';
     } else if (ev.m.length === 1) {
-      var jp = midiToJianpu(ev.m[0] + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
+      var jp = midiToDisplayJianpu(ev.m[0], effKey);
       var nh = renderNoteHtml(jp, hand);
       var loHtml = "";
       for (var l = 0; l < nh.loCount; l++) loHtml += '<span class="jp-dot"></span>';
@@ -970,8 +1003,14 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       '</span>';
     } else {
       // Chord stacked vertically (lowest at bottom, highest at top)
-      var items = ev.m.map(function(mid) {
-        var jp2 = midiToJianpu(mid + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
+      var seenChord = {};
+      var chordNotes = [];
+      ev.m.forEach(function(mid) {
+        var jp2 = midiToDisplayJianpu(mid, effKey);
+        var key = jp2.oct + ":" + jp2.deg + ":" + jp2.acc;
+        if (!seenChord[key]) { seenChord[key] = 1; chordNotes.push(jp2); }
+      });
+      var items = chordNotes.map(function(jp2) {
         var nh2 = renderNoteHtml(jp2, hand);
         var lo2 = "";
         for (var k = 0; k < nh2.loCount; k++) lo2 += '<span class="jp-dot"></span>';
@@ -1065,6 +1104,10 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   }
 
   function syncControlButtons() {
+    document.querySelectorAll("[data-acc-mode]").forEach(function(b) {
+      var isNat = b.getAttribute("data-acc-mode") === "natural";
+      b.classList.toggle("on", isNat === !!prefs.noAccidental);
+    });
     document.querySelectorAll("[data-solfege]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-solfege") === prefs.solfege); });
     document.querySelectorAll("[data-handview]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-handview") === prefs.handView); });
     document.querySelectorAll("[data-mpr]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-mpr")) === prefs.mpr); });
@@ -1196,7 +1239,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
           if (!muted && !ev.tie && ev.m && ev.m.length) {
             var gainPerNote = (hand === "rh" ? 0.20 : 0.14) / Math.sqrt(ev.m.length);
             ev.m.forEach(function(mid) {
-              playPianoNote(mid + prefs.transpose, evDurSec, gainPerNote, evStartSec);
+              playPianoNote(getPlaybackMidi(mid), evDurSec, gainPerNote, evStartSec);
             });
           }
 
@@ -1989,6 +2032,13 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     document.getElementById("sheetTitle").textContent = currentScore.title || "未命名樂譜";
     saveCur();
   });
+  document.querySelectorAll("[data-acc-mode]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      prefs.noAccidental = b.getAttribute("data-acc-mode") === "natural";
+      savePrefs(); renderSheet();
+      if (selectedEv) refreshEditorUI();
+    });
+  });
   document.querySelectorAll("[data-solfege]").forEach(function(b) {
     b.addEventListener("click", function() { prefs.solfege = b.getAttribute("data-solfege"); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
   });
@@ -2054,7 +2104,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     renderSheet(); renderLibrary();
   });
   document.getElementById("btnExportJson").addEventListener("click", function() {
-    var payload = { app: "轉譜", version: "v1.0", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library };
+    var payload = { app: "轉譜", version: "v1.1", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -2100,7 +2150,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   document.getElementById("edPreviewSound").addEventListener("click", function() {
     var ev = getSelectedEvent();
     if (!ev || !ev.m.length) return;
-    ev.m.forEach(function(mid) { playPianoNote(mid + prefs.transpose, Math.max(0.35, ev.b * 0.5), 0.18); });
+    ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), Math.max(0.35, ev.b * 0.5), 0.18); });
   });
   document.getElementById("edChordBar").addEventListener("click", function(e) {
     var b = e.target.closest("[data-ed-cidx]");
