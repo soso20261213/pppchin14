@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14224a">
-<meta name="app-version" content="v2.1">
+<meta name="app-version" content="v2.2">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon-192-v1.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
@@ -297,7 +297,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     <div class="brand">
       <img src="icon-192-v1.png" alt="轉譜">
       <h1>轉譜</h1>
-      <span class="ver">v2.1</span>
+      <span class="ver">v2.2</span>
       <span class="brand-sub">924 首鋼琴雙手簡譜＋和弦資料庫</span>
     </div>
     <div class="top-tools">
@@ -397,6 +397,13 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         <button type="button" class="btn sm" id="btnTransDown">−1</button>
         <button type="button" class="btn sm" id="btnTransReset" title="還原原調">原調</button>
         <button type="button" class="btn sm" id="btnTransUp">+1</button>
+      </div>
+      <div class="ctrl-sep"></div>
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">左手</span>
+        <button type="button" class="btn sm on" data-lhmode="orig">原譜</button>
+        <button type="button" class="btn sm" data-lhmode="chord">和弦（柱式）</button>
+        <button type="button" class="btn sm" data-lhmode="arp">和弦（分解）</button>
       </div>
       <div class="ctrl-sep"></div>
       <div class="ctrl-group">
@@ -582,6 +589,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     solfege: "movable",
     transpose: 0,
     handView: "both",
+    lhMode: "orig",
     showChords: true,
     rhTint: true,
     mpr: 4,
@@ -764,6 +772,77 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     return bestScore >= 4 ? bestName : "";
   }
 
+  function chordSymbolToMidiNotes(sym) {
+    if (!sym) return [];
+    var m = String(sym).trim().match(/^([A-G][#b]?)(.*)$/);
+    if (!m) return [];
+    var rootPc = KEY_NAME_MAP[m[1].toUpperCase()];
+    if (rootPc == null) return [];
+    var q = (m[2] || "").toLowerCase();
+    var iv = [0, 4, 7];
+    if (q === "m") iv = [0, 3, 7];
+    else if (q === "m7") iv = [0, 3, 7, 10];
+    else if (q === "maj7") iv = [0, 4, 7, 11];
+    else if (q === "7") iv = [0, 4, 7, 10];
+    else if (q === "sus4") iv = [0, 5, 7];
+    else if (q === "sus2") iv = [0, 2, 7];
+    else if (q === "dim") iv = [0, 3, 6];
+    else if (q === "aug") iv = [0, 4, 8];
+    else if (q === "6") iv = [0, 4, 7, 9];
+    else if (q === "m6") iv = [0, 3, 7, 9];
+    else if (q === "m7b5") iv = [0, 3, 6, 10];
+    else if (q.indexOf("m") === 0 && q.indexOf("maj") !== 0) iv = [0, 3, 7];
+
+    // Comfortable piano left-hand register below middle C (A2..G3 root = 45..55)
+    var rootMidi = (rootPc >= 8 ? 36 : 48) + rootPc;
+    // Keep block/arpeggio chord clean (3 notes max for beginner readability)
+    var triad = iv.slice(0, 3);
+    return triad.map(function(d) { return rootMidi + d; });
+  }
+
+  function getMeasureLhEvents(mi, tsBeats) {
+    var ms = currentScore.measures[mi];
+    if (!ms) return [{ m: [], b: tsBeats }];
+    if (!prefs.lhMode || prefs.lhMode === "orig") return ms.lh || [{ m: [], b: tsBeats }];
+
+    var chList = (ms.chords && ms.chords.length) ? ms.chords.slice(0, 2) : [];
+    if (!chList.length) {
+      // Carry forward last chord if measure still has melody notes
+      var hasRh = (ms.rh || []).some(function(e) { return e.m && e.m.length; });
+      if (hasRh) {
+        for (var p = mi - 1; p >= 0; p--) {
+          var prevC = currentScore.measures[p].chords;
+          if (prevC && prevC.length) { chList = [prevC[prevC.length - 1]]; break; }
+        }
+      }
+    }
+    if (!chList.length) return [{ m: [], b: tsBeats }];
+
+    var segBeats = Math.round((tsBeats / chList.length) * 4) / 4;
+    var out = [];
+    chList.forEach(function(sym) {
+      var mids = chordSymbolToMidiNotes(sym);
+      if (!mids.length) {
+        out.push({ m: [], b: segBeats });
+        return;
+      }
+      if (prefs.lhMode === "chord") {
+        // Block chord: clean full segment (4 beats or 2 beats)
+        out.push({ m: mids, b: segBeats });
+      } else {
+        // Arpeggio broken chord: 1-beat easy pattern
+        var whole = Math.max(1, Math.round(segBeats));
+        var pattern = whole === 4 ? [0, 1, 2, 1] : whole === 3 ? [0, 1, 2] : whole === 2 ? [0, 2] : [0];
+        var unitB = Math.round((segBeats / pattern.length) * 4) / 4;
+        pattern.forEach(function(pi) {
+          var note = mids[Math.min(pi, mids.length - 1)];
+          out.push({ m: [note], b: unitB });
+        });
+      }
+    });
+    return out;
+  }
+
   // ===== Jianpu Conversion =====
   function getEffectiveKey() {
     var origPc = parseKeyPc(currentScore.key);
@@ -902,7 +981,9 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     document.getElementById("bpmLabel").textContent = currentScore.bpm;
 
     var modeTxt = prefs.handView === "rh" ? "只看右手（高音）" : prefs.handView === "lh" ? "只看左手（低音）" : "鋼琴雙手簡譜（右高音／左低音）";
-    if (prefs.showChords) modeTxt += "＋和弦";
+    if (prefs.lhMode === "chord") modeTxt += "・左手柱式和弦";
+    else if (prefs.lhMode === "arp") modeTxt += "・左手分解和弦";
+    if (prefs.showChords) modeTxt += "＋和弦標記";
     document.getElementById("sheetHandModeText").textContent = modeTxt;
 
     var mpr = prefs.mpr;
@@ -918,7 +999,8 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         var ms = slice[k];
         var isLast = (mi === measures.length - 1);
         var rhHtml = ms.rh.map(function(ev, ei) { return renderEventHtml(ev, mi, "rh", ei, effKey); }).join("");
-        var lhHtml = ms.lh.map(function(ev, ei) { return renderEventHtml(ev, mi, "lh", ei, effKey); }).join("");
+        var lhEvents = getMeasureLhEvents(mi, ts.beats);
+        var lhHtml = lhEvents.map(function(ev, ei) { return renderEventHtml(ev, mi, "lh", ei, effKey); }).join("");
 
         var chordHtml = "";
         if (prefs.showChords && ms.chords && ms.chords.length) {
@@ -961,6 +1043,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     document.querySelectorAll("[data-acc-mode]").forEach(function(b) { b.classList.toggle("on", (b.getAttribute("data-acc-mode") === "natural") === !!prefs.noAccidental); });
     document.querySelectorAll("[data-solfege]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-solfege") === prefs.solfege); });
     document.querySelectorAll("[data-handview]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-handview") === prefs.handView); });
+    document.querySelectorAll("[data-lhmode]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-lhmode") === (prefs.lhMode || "orig")); });
     document.querySelectorAll("[data-mpr]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-mpr")) === prefs.mpr); });
     document.querySelectorAll("[data-nsize]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-nsize")) === prefs.noteSize); });
     document.getElementById("btnToggleChords").classList.toggle("on", !!prefs.showChords);
@@ -1587,8 +1670,9 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 
     for (var mi = startIdx; mi < currentScore.measures.length; mi++) {
       var ms = currentScore.measures[mi];
+      var lhEvents = getMeasureLhEvents(mi, ts.beats);
       var rhSum = ms.rh.reduce(function(a, e) { return a + e.b; }, 0);
-      var lhSum = ms.lh.reduce(function(a, e) { return a + e.b; }, 0);
+      var lhSum = lhEvents.reduce(function(a, e) { return a + e.b; }, 0);
       var mBeats = Math.max(rhSum, lhSum, ts.beats);
 
       if (prefs.metro) {
@@ -1600,7 +1684,8 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       ["rh", "lh"].forEach(function(hand) {
         var muted = (hand === "rh" && prefs.muteRh) || (hand === "lh" && prefs.muteLh);
         var bOff = 0;
-        ms[hand].forEach(function(ev, ei) {
+        var handList = hand === "rh" ? ms.rh : lhEvents;
+        handList.forEach(function(ev, ei) {
           var evStartSec = baseTime + (curBeatOffset + bOff) * secPerBeat;
           var evDurSec = Math.max(0.12, ev.b * secPerBeat * 0.94);
           var delayMs = Math.max(0, (evStartSec - ctx.currentTime) * 1000);
@@ -1789,6 +1874,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   document.querySelectorAll("[data-acc-mode]").forEach(function(b) { b.addEventListener("click", function() { prefs.noAccidental = b.getAttribute("data-acc-mode") === "natural"; savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); }); });
   document.querySelectorAll("[data-solfege]").forEach(function(b) { b.addEventListener("click", function() { prefs.solfege = b.getAttribute("data-solfege"); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); }); });
   document.querySelectorAll("[data-handview]").forEach(function(b) { b.addEventListener("click", function() { prefs.handView = b.getAttribute("data-handview"); savePrefs(); renderSheet(); }); });
+  document.querySelectorAll("[data-lhmode]").forEach(function(b) { b.addEventListener("click", function() { prefs.lhMode = b.getAttribute("data-lhmode"); savePrefs(); stopPlayback(); closeEditor(); renderSheet(); }); });
   document.querySelectorAll("[data-mpr]").forEach(function(b) { b.addEventListener("click", function() { prefs.mpr = Number(b.getAttribute("data-mpr")); savePrefs(); renderSheet(); }); });
   document.querySelectorAll("[data-nsize]").forEach(function(b) { b.addEventListener("click", function() { prefs.noteSize = Number(b.getAttribute("data-nsize")); savePrefs(); renderSheet(); }); });
   document.getElementById("btnToggleChords").addEventListener("click", function() { prefs.showChords = !prefs.showChords; savePrefs(); renderSheet(); });
@@ -1826,7 +1912,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     prefs.transpose = 0; selectedEv = null; renderSheet(); renderLibrary();
   });
   document.getElementById("btnExportJson").addEventListener("click", function() {
-    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.1", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
+    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.2", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a"); a.href = url; a.download = "zhuanpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
@@ -1855,7 +1941,16 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     var playBtn = e.target.closest("[data-play-from]");
     if (playBtn) { startPlayback(Number(playBtn.getAttribute("data-play-from"))); return; }
     var evEl = e.target.closest(".jp-ev");
-    if (evEl) openEditor(Number(evEl.getAttribute("data-mi")), evEl.getAttribute("data-hand"), Number(evEl.getAttribute("data-ei")));
+    if (!evEl) return;
+    var hand = evEl.getAttribute("data-hand");
+    if (hand === "lh" && prefs.lhMode && prefs.lhMode !== "orig") {
+      // Preview the generated chord sound when clicking in LH chord mode
+      var mi = Number(evEl.getAttribute("data-mi")), ei = Number(evEl.getAttribute("data-ei"));
+      var ev = getMeasureLhEvents(mi, parseTimeSig(currentScore.timeSig).beats)[ei];
+      if (ev && ev.m && ev.m.length) ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), 0.55, 0.16); });
+      return;
+    }
+    openEditor(Number(evEl.getAttribute("data-mi")), hand, Number(evEl.getAttribute("data-ei")));
   });
   document.getElementById("edClose").addEventListener("click", closeEditor);
   document.getElementById("edPreviewSound").addEventListener("click", function() {
