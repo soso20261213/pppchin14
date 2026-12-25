@@ -21,29 +21,29 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14224a">
-<meta name="app-version" content="v1.2">
-<link rel="manifest" href="manifest.webmanifest?v=1">
+<meta name="app-version" content="v2.0">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon-192-v1.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
-<title>轉譜｜五線譜轉雙手簡譜</title>
+<title>轉譜｜924 首鋼琴雙手簡譜＋和弦查詢</title>
 <style>
 *{box-sizing:border-box}
 :root{
   --bg:#f6f2e8;--card:#fffdf8;--tray:#eee5d6;--ink:#2f2922;--sub:#6f6455;--line:#dfd6c6;
   --accent:#1e3168;--accent-warm:#b4432a;--accent-soft:rgba(180,67,42,.11);
   --ok:#137333;--ok-bg:#e6f4ea;--err:#c5221f;--err-bg:#fdecea;
-  --rh:#1e3168;--lh:#7c4a1d;--play-bg:#ffe9a8;--play-border:#d97706;
+  --rh:#1e3168;--lh:#7c4a1d;--chord:#b4432a;--play-bg:#ffe9a8;--play-border:#d97706;
   --note-size:21px;
 }
 body.dark{
   --bg:#101522;--card:#192030;--tray:#232b3e;--ink:#eef1f7;--sub:#9ba3b4;--line:#31394d;
   --accent:#d99a3a;--accent-warm:#d95b43;--accent-soft:rgba(217,91,67,.18);
   --ok:#26c281;--ok-bg:rgba(38,194,129,.16);--err:#ff6b6b;--err-bg:rgba(255,107,107,.16);
-  --rh:#9ec5ff;--lh:#f3be83;--play-bg:rgba(245,158,11,.28);--play-border:#fbbf24;
+  --rh:#9ec5ff;--lh:#f3be83;--chord:#ff8a65;--play-bg:rgba(245,158,11,.28);--play-border:#fbbf24;
 }
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:15.5px;line-height:1.45;-webkit-text-size-adjust:100%}
-button,a,input,select,textarea{font:inherit;color:inherit}
+button,a,input,select{font:inherit;color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:10px 12px calc(68px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 14px;box-shadow:0 2px 10px rgba(64,49,28,.06)}
@@ -58,60 +58,49 @@ button,a,input,select,textarea{font:inherit;color:inherit}
 .tool-btn.primary{background:var(--accent-warm);color:#fff;border-color:var(--accent-warm)}
 .tool-btn.primary:hover{filter:brightness(1.07)}
 
-.main-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 2px 10px rgba(64,49,28,.05)}
+.main-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 2px 10px rgba(64,49,28,.05)}
 .nav-tab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 10px;border-radius:12px;border:1.5px solid transparent;background:var(--tray);color:var(--ink);font-size:15.5px;font-weight:900;cursor:pointer;white-space:nowrap}
 .nav-tab.on{background:var(--accent-warm);color:#fff;border-color:var(--accent-warm);box-shadow:0 2px 8px rgba(180,67,42,.24)}
-@media(max-width:560px){
-  .wrap{padding:8px 8px calc(68px + env(safe-area-inset-bottom,0px));gap:9px}
-  .topbar{padding:8px 10px}
-  .brand h1{font-size:18px}
-  .brand-sub{display:none}
-  .tool-btn{min-height:36px;padding:4px 10px;font-size:13px}
-  .nav-tab{font-size:13.5px;padding:7px 4px;min-height:42px}
-  .card{padding:11px 11px;gap:10px}
-  .sheet-paper{padding:14px 10px 20px}
-  .sheet-title{font-size:21px}
-  .ctrl-strip{padding:8px 9px;gap:6px}
-  .ctrl-sep{display:none}
-}
 
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(64,49,28,.06);display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(64,49,28,.06);display:flex;flex-direction:column;gap:11px}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .card-head h2{margin:0;font-size:18px;font-weight:900;display:flex;align-items:center;gap:7px}
 .card-sub{font-size:13px;color:var(--sub);font-weight:700}
 .hidden{display:none!important}
 
-/* Upload & AI Panel */
+/* Search Catalog */
+.search-row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.search-box{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--tray);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.search-box:focus-within{border-color:var(--accent-warm);background:var(--card)}
+.search-box input{width:100%;border:0;outline:0;background:transparent;padding:9px 0;font-size:16px;font-weight:700;color:var(--ink)}
+.search-count{font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.fpill{padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--tray);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.fpill:hover{border-color:var(--accent-warm)}
+.fpill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.song-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:260px;overflow-y:auto;padding-right:2px}
+.song-item{text-align:left;padding:9px 11px;border-radius:12px;border:1.5px solid var(--line);background:var(--tray);cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:border-color .12s,background .12s}
+.song-item:hover{border-color:var(--accent-warm);background:var(--accent-soft)}
+.song-item.on{border-color:var(--accent-warm);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(180,67,42,.18)}
+.song-item-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.song-item-title{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-badge{font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--sub);white-space:nowrap;flex-shrink:0}
+.song-badge.xml{background:rgba(30,49,104,.12);color:var(--rh);border-color:transparent}
+.song-badge.chord{background:rgba(180,67,42,.12);color:var(--accent-warm);border-color:transparent}
+.song-item-artist{font-size:12.5px;color:var(--sub);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* File Upload */
 .dropzone{border:2px dashed var(--line);border-radius:14px;background:var(--tray);padding:18px 14px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;display:flex;flex-direction:column;align-items:center;gap:8px}
 .dropzone:hover,.dropzone.dragover{border-color:var(--accent-warm);background:var(--accent-soft)}
-.dropzone-icon{font-size:32px;line-height:1}
-.dropzone-title{font-size:16px;font-weight:900}
-.dropzone-hint{font-size:13px;color:var(--sub);font-weight:700}
-.upload-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
-
-.file-list{display:flex;gap:10px;flex-wrap:wrap}
-.file-chip{position:relative;display:flex;align-items:center;gap:8px;background:var(--tray);border:1px solid var(--line);border-radius:12px;padding:6px 10px;max-width:260px}
-.file-chip img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff}
-.file-chip .pdf-ico{width:46px;height:46px;border-radius:8px;background:var(--accent-warm);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0}
-.file-chip-info{min-width:0;display:flex;flex-direction:column}
-.file-chip-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.file-chip-size{font-size:11.5px;color:var(--sub);font-weight:700}
-.file-chip-del{margin-left:auto;border:0;background:transparent;color:var(--sub);font-size:16px;font-weight:900;cursor:pointer;padding:2px 5px;border-radius:6px}
-.file-chip-del:hover{color:var(--err);background:var(--err-bg)}
-
-.api-box{background:var(--tray);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:8px}
-.api-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.input-field{flex:1 1 220px;min-height:38px;padding:7px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14.5px;font-weight:700;outline:none}
-.input-field:focus{border-color:var(--accent-warm)}
-.select-field{min-height:38px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:800;cursor:pointer}
 
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:7px 15px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:7px 14px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .btn:hover{filter:brightness(.95)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.primary{background:var(--accent-warm);border-color:var(--accent-warm);color:#fff}
 .btn.primary:hover{filter:brightness(1.06)}
-.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.sm{min-height:33px;padding:4px 10px;font-size:13px;border-radius:9px}
 .btn.on{background:var(--accent-warm);border-color:var(--accent-warm);color:#fff}
 
@@ -120,38 +109,28 @@ button,a,input,select,textarea{font:inherit;color:inherit}
 .status-bar.ok{background:var(--ok-bg);color:var(--ok)}
 .status-bar.err{background:var(--err-bg);color:var(--err)}
 
-.paste-area{width:100%;min-height:110px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-family:ui-monospace,Consolas,monospace;font-size:13px;resize:vertical;outline:none}
-.paste-area:focus{border-color:var(--accent-warm)}
-
-.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-@media(max-width:700px){.demo-grid{grid-template-columns:1fr}}
-.demo-card{text-align:left;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--tray);cursor:pointer;display:flex;flex-direction:column;gap:3px}
-.demo-card:hover{border-color:var(--accent-warm);background:var(--accent-soft)}
-.demo-card b{font-size:15px}
-.demo-card span{font-size:12.5px;color:var(--sub);font-weight:700}
-
-/* Practice & Score Controls */
+/* Controls */
 .ctrl-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--tray);border:1px solid var(--line)}
 .ctrl-group{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
 .ctrl-lbl{font-size:12.5px;font-weight:800;color:var(--sub);margin-right:2px}
 .ctrl-sep{width:1px;height:22px;background:var(--line);margin:0 3px}
 .bpm-range{width:95px;accent-color:var(--accent-warm);cursor:pointer}
-
 .meta-edit{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .meta-title-in{flex:1 1 200px;font-size:19px;font-weight:900;padding:5px 10px;border-radius:10px;border:1.5px solid transparent;background:transparent}
 .meta-title-in:hover,.meta-title-in:focus{border-color:var(--line);background:var(--tray);outline:none}
 
-/* ===== Double-Hand Jianpu Sheet ===== */
-.sheet-paper{background:#fffef9;color:#1d1915;border:1px solid #d9ceb9;border-radius:14px;padding:24px 22px 28px;box-shadow:0 3px 14px rgba(55,42,24,.08);display:flex;flex-direction:column;gap:18px}
+/* ===== Double-Hand Jianpu + Chords Sheet ===== */
+.sheet-paper{background:#fffef9;color:#1d1915;border:1px solid #d9ceb9;border-radius:14px;padding:24px 22px 28px;box-shadow:0 3px 14px rgba(55,42,24,.08);display:flex;flex-direction:column;gap:20px}
 body.dark .sheet-paper{background:#151b29;color:#f1f4fa;border-color:#31394d}
 .sheet-header{text-align:center;display:flex;flex-direction:column;gap:4px;border-bottom:1.5px solid var(--line);padding-bottom:12px}
-.sheet-title{font-size:26px;font-weight:900;letter-spacing:.06em;margin:0}
+.sheet-title{font-size:26px;font-weight:900;letter-spacing:.05em;margin:0}
 .sheet-subtitle{font-size:13.5px;color:var(--sub);font-weight:700}
 .sheet-info-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:15px;font-weight:900}
 .sheet-key-badge{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
 
-.system-row{display:flex;align-items:stretch;gap:0;margin-bottom:4px;page-break-inside:avoid;break-inside:avoid}
-.sys-brace-col{width:28px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;padding:6px 4px 6px 0;border-right:2.5px solid currentColor;margin-right:0}
+.system-row{display:flex;align-items:stretch;gap:0;margin-top:6px;page-break-inside:avoid;break-inside:avoid}
+.sys-brace-col{width:28px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;padding:22px 4px 6px 0;border-right:2.5px solid currentColor}
+.sys-brace-col.no-chords{padding-top:6px}
 .sys-brace-col::before{content:"";position:absolute;right:-1px;top:0;width:8px;height:3px;background:currentColor;border-radius:2px 0 0 2px}
 .sys-brace-col::after{content:"";position:absolute;right:-1px;bottom:0;width:8px;height:3px;background:currentColor;border-radius:2px 0 0 2px}
 .sys-hand-tag{font-size:11.5px;font-weight:900;padding:2px 4px;border-radius:6px;line-height:1.1}
@@ -163,27 +142,28 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 .sys-measures{flex:1;display:grid;grid-template-columns:repeat(var(--mpr,4),minmax(0,1fr));min-width:0}
 .measure-col{border-right:1.8px solid currentColor;display:flex;flex-direction:column;position:relative;min-width:0}
 .measure-col.is-last-measure{border-right:4px double currentColor}
-.measure-num{position:absolute;top:-15px;left:4px;font-size:11px;font-weight:800;color:var(--sub);cursor:pointer;padding:0 4px;border-radius:4px;user-select:none}
+.measure-top-row{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:1px 6px 2px;min-height:20px}
+.measure-num{font-size:11px;font-weight:800;color:var(--sub);cursor:pointer;padding:1px 5px;border-radius:5px;user-select:none}
 .measure-num:hover{background:var(--accent-soft);color:var(--accent-warm)}
+.measure-chords{display:flex;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:900;color:var(--chord);letter-spacing:.01em}
+.chord-tag{background:var(--accent-soft);padding:0 6px;border-radius:6px;line-height:1.35}
 
-.hand-lane{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;padding:12px 6px 10px;min-height:62px;position:relative;overflow-x:auto;scrollbar-width:none}
+.hand-lane{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;padding:12px 6px 12px;min-height:62px;position:relative;overflow-x:auto;scrollbar-width:none}
 .hand-lane::-webkit-scrollbar{display:none}
 .hand-lane.rh-lane{border-bottom:1px dashed var(--line)}
 .hand-lane.lh-lane{padding-top:11px;padding-bottom:13px}
 .hand-lane.solo-lane{border-bottom:0}
 
-/* Jianpu Event Token */
-.jp-ev{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:3px 3px;border-radius:7px;cursor:pointer;border:1.5px solid transparent;transition:background .12s,border-color .12s;flex:1 1 auto;min-width:0}
+.jp-ev{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:3px 2px;border-radius:7px;cursor:pointer;border:1.5px solid transparent;transition:background .12s,border-color .12s;flex:1 1 auto;min-width:0}
 .jp-ev:hover{background:var(--accent-soft);border-color:rgba(180,67,42,.35)}
 .jp-ev.selected{background:var(--accent-soft);border-color:var(--accent-warm)}
 .jp-ev.playing{background:var(--play-bg);border-color:var(--play-border)}
 
 .jp-body{display:inline-flex;align-items:center;gap:1px}
 .jp-core{display:inline-flex;flex-direction:column;align-items:center;position:relative}
-.jp-chord{display:flex;flex-direction:column-reverse;align-items:center;gap:1px}
+.jp-chord{display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
+.jp-chord .jp-digit{font-size:calc(var(--note-size) * 0.84)}
 .jp-note{position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif}
-.jp-note.is-rh{color:var(--ink)}
-.jp-note.is-lh{color:var(--ink)}
 .jp-hi-dots{height:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;margin-bottom:1px}
 .jp-lo-dots{min-height:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;margin-top:2px}
 .jp-dot{width:3.8px;height:3.8px;border-radius:50%;background:currentColor;display:block}
@@ -192,13 +172,11 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 .jp-digit{font-size:var(--note-size);font-weight:800;line-height:1;letter-spacing:-.02em}
 .jp-digit.rest{color:var(--sub);font-weight:700}
 
-.jp-underlines{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:2px;min-width:14px}
+.jp-underlines{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:2px;min-width:13px}
 .jp-uline{height:1.8px;background:currentColor;width:100%;display:block;border-radius:1px}
-
 .jp-aug-dot{font-size:calc(var(--note-size) * 0.85);font-weight:900;line-height:1;margin-left:1px;align-self:center}
-.jp-dashes{display:inline-flex;align-items:center;gap:5px;margin-left:4px;font-size:calc(var(--note-size) * 0.85);font-weight:800;color:var(--sub)}
+.jp-dashes{display:inline-flex;align-items:center;gap:4px;margin-left:3px;font-size:calc(var(--note-size) * 0.82);font-weight:800;color:var(--sub)}
 .jp-tie-mark{position:absolute;top:0;right:-4px;font-size:11px;font-weight:900;color:var(--accent-warm);line-height:1}
-.jp-chord-label{position:absolute;top:-2px;left:4px;font-size:11px;font-weight:900;color:var(--accent);white-space:nowrap}
 
 /* Note Editor Bar */
 .editor-panel{background:var(--card);border:2px solid var(--accent-warm);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(64,49,28,.14);display:flex;flex-direction:column;gap:10px}
@@ -208,7 +186,6 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 .pill-btn:hover{border-color:var(--accent-warm)}
 .pill-btn.on{background:var(--accent-warm);border-color:var(--accent-warm);color:#fff}
 
-/* Library List */
 .lib-list{display:flex;gap:8px;flex-wrap:wrap}
 .lib-item{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--tray);font-size:13.5px;font-weight:800;cursor:pointer}
 .lib-item.on{border-color:var(--accent-warm);background:var(--accent-soft)}
@@ -217,38 +194,34 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 
 .legend-note{font-size:12.5px;color:var(--sub);font-weight:700;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding-top:6px;border-top:1px dashed var(--line)}
 
-/* ===== 原圖疊簡譜模式 ===== */
-.mode-switch-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 2px 10px rgba(64,49,28,.05)}
-.mode-switch-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 12px;border-radius:10px;border:1.5px solid transparent;background:var(--tray);color:var(--ink);font-size:15.5px;font-weight:900;cursor:pointer}
-.mode-switch-btn.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(30,49,104,.22)}
-.overlay-wrap{display:flex;flex-direction:column;gap:12px}
-.overlay-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--tray);border:1px solid var(--line)}
-.overlay-stage{display:flex;flex-direction:column;gap:16px;align-items:center}
-.overlay-page-card{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 3px 14px rgba(55,42,24,.09);display:flex;flex-direction:column;gap:8px}
-.overlay-page-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#3d352d;font-size:13.5px;font-weight:800}
-.overlay-canvas{width:100%;height:auto;display:block;border-radius:8px;border:1px solid #e6decb;touch-action:none;cursor:grab}
-.overlay-canvas.dragging{cursor:grabbing}
-.overlay-empty{padding:28px 16px;text-align:center;color:var(--sub);font-weight:800;background:var(--tray);border-radius:14px;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
-.color-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;display:inline-block}
-.color-dot.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--accent-warm)}
+@media(max-width:560px){
+  .wrap{padding:8px 8px calc(68px + env(safe-area-inset-bottom,0px));gap:9px}
+  .topbar{padding:8px 10px}
+  .brand h1{font-size:18px}
+  .brand-sub{display:none}
+  .tool-btn{min-height:36px;padding:4px 10px;font-size:13px}
+  .nav-tab{font-size:14px;padding:7px 6px;min-height:42px}
+  .card{padding:11px 11px;gap:9px}
+  .song-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:230px}
+  .sheet-paper{padding:14px 10px 20px}
+  .sheet-title{font-size:21px}
+  .ctrl-strip{padding:8px 9px;gap:6px}
+  .ctrl-sep{display:none}
+}
 
-/* Clean A4 Print */
 @media print{
-  @page{size:A4 portrait;margin:8mm 8mm}
+  @page{size:A4 portrait;margin:11mm 10mm}
   body{background:#fff!important;color:#000!important}
   .no-print,#xian-gate,#xian-gate-lock{display:none!important}
   .wrap{max-width:none;padding:0;margin:0;gap:0}
   .sheet-paper{border:0!important;box-shadow:none!important;padding:0!important;background:#fff!important;color:#000!important}
-  .system-row{margin-bottom:10px}
+  .system-row{margin-bottom:8px}
   .measure-num{color:#555!important}
+  .chord-tag{background:transparent!important;color:#000!important;padding:0!important}
   .jp-ev{border-color:transparent!important;background:transparent!important}
   .jp-acc{color:#000!important}
   .sys-hand-tag{background:transparent!important;color:#333!important;border:1px solid #999}
   .legend-note{color:#555!important}
-  .overlay-page-card{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;page-break-after:always;break-after:page}
-  .overlay-page-card:last-child{page-break-after:auto;break-after:auto}
-  .overlay-page-head{display:none!important}
-  .overlay-canvas{border:0!important;border-radius:0!important;max-height:278mm;width:auto!important;max-width:100%!important;margin:0 auto}
 }
 </style>
 </head>
@@ -321,8 +294,8 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     <div class="brand">
       <img src="icon-192-v1.png" alt="轉譜">
       <h1>轉譜</h1>
-      <span class="ver">v1.2</span>
-      <span class="brand-sub">五線譜 ➔ 鋼琴雙手簡譜</span>
+      <span class="ver">v2.0</span>
+      <span class="brand-sub">924 首鋼琴雙手簡譜＋和弦資料庫</span>
     </div>
     <div class="top-tools">
       <button type="button" class="tool-btn primary" id="btnPrint">🖨️ 列印 A4</button>
@@ -331,117 +304,72 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     </div>
   </header>
 
-  <nav class="main-nav no-print" id="inputNav" role="tablist" aria-label="輸入方式切換">
-    <button type="button" class="nav-tab on" data-tab="image" role="tab" aria-selected="true">📷 圖片／PDF 轉譜</button>
-    <button type="button" class="nav-tab" data-tab="file" role="tab" aria-selected="false">🎼 樂譜檔（XML／MIDI）</button>
-    <button type="button" class="nav-tab" data-tab="edit" role="tab" aria-selected="false">✏️ 範例／貼上簡譜</button>
+  <nav class="main-nav no-print" id="inputNav" role="tablist" aria-label="來源切換">
+    <button type="button" class="nav-tab on" data-tab="db" role="tab" aria-selected="true">🔍 曲庫查詢（924 首鋼琴＋和弦）</button>
+    <button type="button" class="nav-tab" data-tab="file" role="tab" aria-selected="false">🎼 匯入樂譜檔（MusicXML／MIDI）</button>
   </nav>
 
-  <!-- ===== Tab 1：圖片／拍照／PDF 轉雙手簡譜 ===== -->
-  <section class="card no-print" id="paneImage">
+  <!-- ===== Tab 1：924 首開源華語鋼琴簡譜＋和弦資料庫 ===== -->
+  <section class="card no-print" id="paneDb">
     <div class="card-head">
       <div>
-        <h2>📷 上傳五線譜圖片／拍照／PDF</h2>
-        <div class="card-sub">支援多頁照片、截圖直接貼上（Ctrl+V）或 PDF 檔，自動辨識成右手＋左手雙行對齊簡譜</div>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn sm" id="btnToggleApi">⚙️ API Key 設定</button>
-        <button type="button" class="btn sm" id="btnCopyPrompt">📋 複製免 Key 轉譜指令</button>
+        <h2>🔍 查詢華語鋼琴簡譜與和弦</h2>
+        <div class="card-sub">資料來源：POP909（909 首專業編曲＋和弦）與 AutoPiano（15 首雙手鋼琴原譜），點一下立即轉成雙手簡譜</div>
       </div>
     </div>
 
-    <div class="api-box hidden" id="apiBox">
-      <div class="card-sub">填一次自己的免費 Gemini API Key（只存在這台瀏覽器，不經過任何第三方主機），即可在手機／電腦直接看圖轉譜：</div>
-      <div class="api-row">
-        <input type="password" id="apiKeyInput" class="input-field" placeholder="貼上 Gemini API Key（AIza...）" autocomplete="off">
-        <select id="apiModelSelect" class="select-field" aria-label="AI 辨識模型">
-          <option value="gemini-2.5-flash">gemini-2.5-flash（快速省量）</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro（複雜雙手高精度）</option>
-        </select>
-        <button type="button" class="btn primary sm" id="btnSaveApi">儲存設定</button>
-        <a class="btn sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">免費申請 Key ↗</a>
+    <div class="search-row">
+      <div class="search-box">
+        <span>🔎</span>
+        <input type="search" id="dbSearchInput" placeholder="輸入歌名或歌手（繁簡皆可），例：周杰倫、光良、林俊傑、童話鎮、七里香、十年…" autocomplete="off" aria-label="搜尋歌名或歌手">
+        <span class="search-count" id="dbCountLbl">載入曲庫中…</span>
       </div>
-      <div class="card-sub">沒有 API Key 也沒關係：點上方「📋 複製免 Key 轉譜指令」，連同五線譜圖片貼給任何 AI 對話（包含 Gemini／ChatGPT），再把回傳內容貼到「✏️ 範例／貼上簡譜」就能一鍵排版試聽列印！</div>
+      <button type="button" class="btn sm" id="btnClearSearch">清除</button>
     </div>
 
-    <div class="dropzone" id="imgDropzone" tabindex="0" role="button" aria-label="上傳五線譜圖片或 PDF">
-      <div class="dropzone-icon">🎹📄</div>
-      <div class="dropzone-title">點此選擇五線譜圖片／PDF，或直接拖拉、Ctrl+V 貼上截圖</div>
-      <div class="dropzone-hint">支援 JPG、PNG、WebP、PDF（多頁可一次選取，建議樂譜拍正拍清楚效果最好）</div>
-      <div class="upload-actions">
-        <button type="button" class="btn sm primary" id="btnPickFiles">📁 選擇圖片／PDF</button>
-        <button type="button" class="btn sm" id="btnTakePhoto">📸 手機直接拍照</button>
-      </div>
-      <input type="file" id="imgFileInput" accept="image/*,application/pdf,.pdf" multiple hidden>
-      <input type="file" id="camFileInput" accept="image/*" capture="environment" hidden>
+    <div class="filter-pills" id="filterPills">
+      <button type="button" class="fpill on" data-q="__AP__">⭐ 精選雙手原譜 (15)</button>
+      <button type="button" class="fpill" data-q="周杰倫">周杰倫</button>
+      <button type="button" class="fpill" data-q="林俊傑">林俊傑</button>
+      <button type="button" class="fpill" data-q="陳奕迅">陳奕迅</button>
+      <button type="button" class="fpill" data-q="梁靜茹">梁靜茹</button>
+      <button type="button" class="fpill" data-q="光良">光良</button>
+      <button type="button" class="fpill" data-q="五月天">五月天</button>
+      <button type="button" class="fpill" data-q="鄧紫棋">鄧紫棋</button>
+      <button type="button" class="fpill" data-q="孫燕姿">孫燕姿</button>
+      <button type="button" class="fpill" data-q="蔡依林">蔡依林</button>
+      <button type="button" class="fpill" data-q="王力宏">王力宏</button>
+      <button type="button" class="fpill" data-q="">全部 924 首</button>
     </div>
 
-    <div class="file-list hidden" id="uploadFileList"></div>
-
-    <div class="btn-row">
-      <button type="button" class="btn primary" id="btnRunAi" disabled>✨ 開始 AI 辨識成雙手簡譜</button>
-      <button type="button" class="btn" id="btnClearFiles">清空已選檔案</button>
-      <label class="ctrl-group" style="margin-left:auto;font-size:13.5px;font-weight:800;color:var(--sub)">
-        補充提示（選填）：
-        <input type="text" id="aiHintInput" class="input-field" style="flex:0 1 240px;min-height:34px;padding:4px 9px;font-size:13.5px" placeholder="例：原調 G 大調、只要前 16 小節…">
-      </label>
-    </div>
-
-    <div class="status-bar" id="aiStatus" role="status"></div>
+    <div class="song-grid" id="songGrid"></div>
+    <div class="status-bar" id="dbStatus" role="status"></div>
   </section>
 
-  <!-- ===== Tab 2：MusicXML / MIDI 100% 精準匯入 ===== -->
+  <!-- ===== Tab 2：匯入本機 MusicXML / MIDI ===== -->
   <section class="card no-print hidden" id="paneFile">
     <div class="card-head">
       <div>
-        <h2>🎼 匯入 MusicXML／MIDI 樂譜檔（100% 精準免 API）</h2>
-        <div class="card-sub">完全在本機離線解析，不需網路與 API Key，自動分出鋼琴右手（高音）與左手（低音）</div>
+        <h2>🎼 匯入自己的樂譜檔（100% 精準免網路）</h2>
+        <div class="card-sub">曲庫裡沒有的歌（例如從 MuseScore 或其他網站下載的 .mid / .musicxml / .mxl），拖拉進來立刻轉雙手簡譜</div>
       </div>
     </div>
-
     <div class="dropzone" id="scoreDropzone" tabindex="0" role="button" aria-label="匯入 MusicXML 或 MIDI 檔">
-      <div class="dropzone-icon">🎼</div>
-      <div class="dropzone-title">拖拉或點此選擇 .musicxml、.xml、.mxl、.mid 樂譜檔</div>
-      <div class="dropzone-hint">支援 MuseScore、Sibelius、Finale、GarageBand、Audiveris 匯出的雙手鋼琴檔</div>
-      <div class="upload-actions">
-        <button type="button" class="btn sm primary" id="btnPickScore">📂 選擇樂譜檔</button>
-      </div>
+      <div style="font-size:32px">🎼</div>
+      <div style="font-size:16px;font-weight:900">點此或拖拉 .musicxml、.xml、.mxl、.mid 檔案</div>
+      <div class="card-sub">完全在瀏覽器離線轉換，保留右手高音、左手低音、拍號與調號</div>
+      <button type="button" class="btn sm primary" id="btnPickScore">📂 選擇樂譜檔</button>
       <input type="file" id="scoreFileInput" accept=".musicxml,.xml,.mxl,.mid,.midi,application/xml,text/xml,audio/midi" hidden>
     </div>
-
     <div class="status-bar" id="fileStatus" role="status"></div>
   </section>
 
-  <!-- ===== Tab 3：範例曲與貼上簡譜／JSON ===== -->
-  <section class="card no-print hidden" id="paneEdit">
-    <div class="card-head">
-      <div>
-        <h2>✏️ 範例曲試用 ／ 貼上 AI 轉好的簡譜資料</h2>
-        <div class="card-sub">可直接點選內建雙手範例體驗，或把免 API Key 方式產生的 JSON 結果貼在下方立刻排版</div>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn sm" id="btnCopyPrompt2">📋 複製免 Key 轉譜指令</button>
-      </div>
-    </div>
-
-    <div class="demo-grid" id="demoGrid"></div>
-
-    <label for="pasteScoreInput" style="font-size:13.5px;font-weight:900;color:var(--sub)">貼上 JSON 樂譜資料（或修改目前曲譜原始碼）：</label>
-    <textarea id="pasteScoreInput" class="paste-area" placeholder="把 AI 回傳的 JSON（{ &quot;title&quot;: ..., &quot;measures&quot;: [...] }）貼在這裡，再按「套用並產生雙手簡譜」"></textarea>
-    <div class="btn-row">
-      <button type="button" class="btn primary" id="btnApplyPaste">✅ 套用並產生雙手簡譜</button>
-      <button type="button" class="btn" id="btnLoadCurrentJson">載入目前曲譜原始碼</button>
-      <button type="button" class="btn" id="btnNewBlank">➕ 建立空白雙手譜</button>
-    </div>
-    <div class="status-bar" id="editStatus" role="status"></div>
-  </section>
-
-  <!-- ===== 練琴控制列 & 我的譜庫 ===== -->
+  <!-- ===== 練琴控制列 & 我的收藏 ===== -->
   <section class="card no-print" id="controlCard">
     <div class="meta-edit">
-      <input type="text" id="scoreTitleInput" class="meta-title-in" aria-label="曲目名稱" placeholder="輸入曲名…">
+      <input type="text" id="scoreTitleInput" class="meta-title-in" aria-label="曲目名稱" placeholder="曲目名稱…">
       <div class="btn-row">
-        <button type="button" class="btn sm primary" id="btnSaveLib">💾 存到譜庫</button>
+        <button type="button" class="btn sm primary" id="btnSaveLib">⭐ 收藏此譜</button>
         <button type="button" class="btn sm" id="btnExportJson">匯出備份</button>
         <button type="button" class="btn sm" id="btnImportJson">匯入還原</button>
         <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
@@ -473,6 +401,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         <button type="button" class="btn sm on" data-handview="both">雙手</button>
         <button type="button" class="btn sm" data-handview="rh">只看右手</button>
         <button type="button" class="btn sm" data-handview="lh">只看左手</button>
+        <button type="button" class="btn sm on" id="btnToggleChords">和弦標記</button>
       </div>
       <div class="ctrl-sep"></div>
       <div class="ctrl-group">
@@ -505,15 +434,12 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         <button type="button" class="btn sm on" id="btnMuteLh">🔊 左手</button>
         <button type="button" class="btn sm" id="btnMetro">⏱ 節拍器</button>
       </div>
-      <div class="ctrl-group" style="margin-left:auto">
-        <button type="button" class="btn sm" id="btnAddMeasure">＋ 新增小節</button>
-      </div>
     </div>
 
     <div class="lib-list hidden" id="libList"></div>
   </section>
 
-  <!-- ===== 點選音符校對編輯列 ===== -->
+  <!-- ===== 點選音符微調編輯列 ===== -->
   <section class="editor-panel no-print hidden" id="noteEditor" aria-label="音符校對編輯器">
     <div class="editor-head">
       <div>
@@ -560,88 +486,31 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       <button type="button" class="pill-btn" data-ed-dur="0.25">¼拍</button>
     </div>
     <div class="editor-row">
-      <button type="button" class="btn sm" id="edToggleTie">⌒ 延音線</button>
       <button type="button" class="btn sm" id="edAddChordNote">＋ 加和弦音</button>
       <button type="button" class="btn sm" id="edDelChordNote">－ 刪和弦音</button>
-      <button type="button" class="btn sm" id="edInsertBefore">⇤ 前面插音</button>
-      <button type="button" class="btn sm" id="edInsertAfter">⇥ 後面插音</button>
       <button type="button" class="btn sm" id="edDelEvent" style="color:var(--err)">🗑 刪除此音</button>
-      <button type="button" class="btn sm" id="edDelMeasure" style="margin-left:auto;color:var(--err)">刪除此小節</button>
     </div>
   </section>
 
-  <!-- ===== 顯示方式切換：純簡譜排版 ／ 原圖疊簡譜 ===== -->
-  <div class="mode-switch-bar no-print" id="viewModeBar" role="tablist" aria-label="樂譜顯示方式">
-    <button type="button" class="mode-switch-btn on" data-vmode="sheet" role="tab" aria-selected="true">📄 純簡譜排版（可點音修改）</button>
-    <button type="button" class="mode-switch-btn" data-vmode="overlay" role="tab" aria-selected="false">🖼️ 原圖疊簡譜（可拖拉微調＋存圖）</button>
-  </div>
-
-  <!-- ===== 原圖疊簡譜畫布區 ===== -->
-  <section class="overlay-wrap hidden" id="overlaySection" aria-label="原圖疊加簡譜區">
-    <div class="overlay-toolbar no-print">
-      <div class="ctrl-group">
-        <span class="ctrl-lbl">每行小節</span>
-        <button type="button" class="btn sm" data-ov-mps="2">2</button>
-        <button type="button" class="btn sm on" data-ov-mps="3">3</button>
-        <button type="button" class="btn sm" data-ov-mps="4">4</button>
-      </div>
-      <div class="ctrl-sep"></div>
-      <div class="ctrl-group">
-        <span class="ctrl-lbl">字級 <b id="ovFontLbl">21</b></span>
-        <input type="range" id="ovFontRange" class="bpm-range" min="14" max="32" step="1" value="21" aria-label="疊字大小">
-      </div>
-      <div class="ctrl-group">
-        <span class="ctrl-lbl">右手上下</span>
-        <input type="range" id="ovRhOffset" class="bpm-range" style="width:76px" min="-40" max="40" step="2" value="0" aria-label="右手上下微調">
-      </div>
-      <div class="ctrl-group">
-        <span class="ctrl-lbl">左手上下</span>
-        <input type="range" id="ovLhOffset" class="bpm-range" style="width:76px" min="-40" max="40" step="2" value="0" aria-label="左手上下微調">
-      </div>
-      <div class="ctrl-sep"></div>
-      <div class="ctrl-group">
-        <span class="ctrl-lbl">右色</span>
-        <button type="button" class="color-dot on" data-ov-rhc="#c92a2a" style="background:#c92a2a" title="紅字"></button>
-        <button type="button" class="color-dot" data-ov-rhc="#1e3168" style="background:#1e3168" title="深藍"></button>
-        <button type="button" class="color-dot" data-ov-rhc="#111111" style="background:#111111" title="黑字"></button>
-      </div>
-      <div class="ctrl-group">
-        <span class="ctrl-lbl">左色</span>
-        <button type="button" class="color-dot on" data-ov-lhc="#1d4ed8" style="background:#1d4ed8" title="藍字"></button>
-        <button type="button" class="color-dot" data-ov-lhc="#8a4b08" style="background:#8a4b08" title="棕字"></button>
-        <button type="button" class="color-dot" data-ov-lhc="#111111" style="background:#111111" title="黑字"></button>
-      </div>
-      <div class="ctrl-group">
-        <button type="button" class="btn sm on" id="ovBgToggle">白底遮罩</button>
-        <button type="button" class="btn sm" id="ovRestToggle">顯示休止 0</button>
-        <button type="button" class="btn sm" id="ovResetDrag">↺ 重設拖曳</button>
-        <button type="button" class="btn sm" id="ovLoadImgBtn">📁 更換原圖</button>
-        <input type="file" id="ovExtraImgInput" accept="image/*" multiple hidden>
-      </div>
-    </div>
-    <div class="card-sub no-print" style="padding:0 4px">💡 提示：直接用滑鼠或手指<b>拖拉原圖上任何一個簡譜數字</b>就能微調位置；上方「正常／無升降（純白鍵）」與「只看右手／左手」切換都會即時同步到原圖！</div>
-    <div class="overlay-stage" id="overlayStage"></div>
-  </section>
-
-  <!-- ===== 雙手簡譜顯示與列印區 ===== -->
+  <!-- ===== 雙手簡譜＋和弦顯示與列印區 ===== -->
   <article class="sheet-paper" id="sheetPaper" aria-label="雙手簡譜樂譜區">
     <div class="sheet-header">
-      <h2 class="sheet-title" id="sheetTitle">小星星（雙手示範）</h2>
-      <div class="sheet-subtitle" id="sheetSubtitle">點擊任一音符即可校對修改；點擊小節編號可從該小節開始試聽</div>
+      <h2 class="sheet-title" id="sheetTitle">載入曲譜中…</h2>
+      <div class="sheet-subtitle" id="sheetSubtitle">點小節編號可從該小節開始試聽；點任一音符可微調</div>
       <div class="sheet-info-row">
         <div class="sheet-key-badge">
           <span id="sheetKeyText">1 = C</span>
           <span id="sheetTimeText">4/4</span>
-          <span id="sheetBpmText">♩ = 96</span>
+          <span id="sheetBpmText">♩ = 84</span>
         </div>
-        <div id="sheetHandModeText" style="font-size:13.5px;color:var(--sub)">鋼琴雙手簡譜（右高音／左低音）</div>
+        <div id="sheetHandModeText" style="font-size:13.5px;color:var(--sub)">鋼琴雙手簡譜＋和弦</div>
       </div>
     </div>
     <div id="sheetBody"></div>
     <div class="legend-note">
+      <span>● 上方紅字 = 和弦記號（移調與無升降模式自動同步轉換）</span>
       <span>● 上方點 = 高八度　下方點 = 低八度</span>
-      <span>● 底線 1 條 = 半拍（八分）　2 條 = ¼ 拍（十六分）</span>
-      <span>● 右側「-」= 延長 1 拍　「·」= 附點（加長一半）　「0」= 休止符</span>
+      <span>● 底線 1 條 = 半拍（八分）　2 條 = ¼ 拍（十六分）　「-」= 延長 1 拍　「0」= 休止</span>
     </div>
   </article>
 </div>
@@ -650,10 +519,8 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 (function(){
   "use strict";
 
-  var STORE_API   = "xian-zhuanpu-api-v1";
-  var STORE_PREFS = "xian-zhuanpu-prefs-v1";
-  var STORE_LIB   = "xian-zhuanpu-lib-v1";
-  var STORE_CUR   = "xian-zhuanpu-cur-v1";
+  var STORE_PREFS = "xian-zhuanpu-prefs-v2";
+  var STORE_LIB   = "xian-zhuanpu-lib-v2";
 
   var KEY_DEFS = [
     { name: "C",  pc: 0,  preferFlat: false },
@@ -670,16 +537,14 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     { name: "B",  pc: 11, preferFlat: false }
   ];
   var FIFTHS_TO_KEY = {
-    "-7":"B", "-6":"F#", "-5":"Db", "-4":"Ab", "-3":"Eb", "-2":"Bb", "-1":"F",
-    "0":"C", "1":"G", "2":"D", "3":"A", "4":"E", "5":"B", "6":"F#", "7":"Db"
+    "-7":"B","-6":"F#","-5":"Db","-4":"Ab","-3":"Eb","-2":"Bb","-1":"F",
+    "0":"C","1":"G","2":"D","3":"A","4":"E","5":"B","6":"F#","7":"Db"
   };
   var KEY_NAME_MAP = {
-    "C":0, "C#":1, "DB":1, "D":2, "D#":3, "EB":3, "E":4, "F":5,
-    "F#":6, "GB":6, "G":7, "G#":8, "AB":8, "A":9, "A#":10, "BB":10, "B":11,
-    "AM":0, "EM":7, "BM":2, "F#M":9, "C#M":4, "DM":5, "GM":10, "CM":3, "FM":8
+    "C":0,"C#":1,"DB":1,"D":2,"D#":3,"EB":3,"E":4,"F":5,
+    "F#":6,"GB":6,"G":7,"G#":8,"AB":8,"A":9,"A#":10,"BB":10,"B":11
   };
-  var MAJOR_OFFSETS = [0, 2, 4, 5, 7, 9, 11]; // deg 1..7
-
+  var MAJOR_OFFSETS = [0, 2, 4, 5, 7, 9, 11];
   var SHARP_MAP = [
     {deg:1,acc:0},{deg:1,acc:1},{deg:2,acc:0},{deg:2,acc:1},{deg:3,acc:0},
     {deg:4,acc:0},{deg:4,acc:1},{deg:5,acc:0},{deg:5,acc:1},{deg:6,acc:0},{deg:6,acc:1},{deg:7,acc:0}
@@ -688,149 +553,32 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     {deg:1,acc:0},{deg:2,acc:-1},{deg:2,acc:0},{deg:3,acc:-1},{deg:3,acc:0},
     {deg:4,acc:0},{deg:5,acc:-1},{deg:5,acc:0},{deg:6,acc:-1},{deg:6,acc:0},{deg:7,acc:-1},{deg:7,acc:0}
   ];
+  var NOTE_NAMES_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  var NOTE_NAMES_FLAT  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+  var WHITE_SNAP_MAP   = [0, 0, 2, 4, 4, 5, 5, 7, 7, 9, 11, 11]; // snap chromatic pc -> nearest C-major white key
 
-  // ===== 內建示範曲（預設即為光良《童話》雙手完整譜） =====
-  var DEMOS = [
-    {
-      id: "demo-tonghua",
-      title: "童話（光良・雙手完整版）",
-      subtitle: "鋼琴譜之家 By 彩華・C 大調 4/4 拍（由五線譜雙手轉譯，點音符可隨時微調）",
-      key: "C",
-      timeSig: "4/4",
-      bpm: 72,
-      measures: [
-        { num:1,  rh:[{m:[],b:2},{m:[],b:1},{m:[],b:0.5},{m:[67,76],b:0.5}], lh:[{m:[],b:4}] },
-        { num:2,  rh:[{m:[67,76],b:0.25},{m:[67,76],b:0.75},{m:[69,77],b:0.5},{m:[69,77],b:0.5,tie:true},{m:[67,76],b:0.5},{m:[],b:0.5},{m:[67,74],b:0.5},{m:[65,72],b:0.5}], lh:[{m:[],b:0.5},{m:[53],b:0.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[55],b:0.5},{m:[62],b:0.5},{m:[59,65],b:0.5},{m:[62],b:0.5}] },
-        { num:3,  rh:[{m:[64,67],b:0.75},{m:[67],b:0.25},{m:[67],b:1},{m:[],b:1},{m:[67],b:1}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:0.5},{m:[55],b:0.5},{m:[60,64,67],b:2}] },
-        { num:4,  rh:[{m:[64],b:1.5},{m:[64],b:0.5,tie:true},{m:[64],b:0.5},{m:[64],b:0.5},{m:[69],b:0.5},{m:[67],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[67],b:0.5},{m:[64],b:1.5}] },
-        { num:5,  rh:[{m:[72],b:1},{m:[67],b:1},{m:[],b:0.5},{m:[67],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[52],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5}] },
-        { num:6,  rh:[{m:[71],b:1},{m:[65],b:1},{m:[],b:0.5},{m:[64],b:0.5},{m:[69],b:0.5},{m:[67],b:0.5}], lh:[{m:[41],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5}] },
-        { num:7,  rh:[{m:[72],b:1.5},{m:[71],b:0.5},{m:[71],b:0.5},{m:[69],b:0.5},{m:[67],b:0.5},{m:[67],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5},{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5}] },
-        { num:8,  rh:[{m:[67],b:1},{m:[67],b:0.5},{m:[],b:0.5},{m:[67],b:0.5},{m:[67],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5}] },
-        { num:9,  rh:[{m:[71],b:1},{m:[67],b:1},{m:[],b:0.5},{m:[64],b:0.5},{m:[69],b:0.75},{m:[67],b:0.25}], lh:[{m:[52],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5}] },
-        { num:10, rh:[{m:[72],b:1},{m:[71],b:1},{m:[71],b:0.5,tie:true},{m:[67],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[41],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5}] },
-        { num:11, rh:[{m:[67],b:1},{m:[],b:0.5},{m:[67],b:0.5},{m:[67],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5},{m:[79],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5}] },
-        { num:12, rh:[{m:[79],b:2},{m:[67,69],b:0.5},{m:[76],b:0.5},{m:[74],b:0.5},{m:[77],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[67],b:1.5},{m:[],b:0.5}] },
-        { num:13, rh:[{m:[79],b:0.5},{m:[77],b:0.5},{m:[76],b:1},{m:[76],b:0.5,tie:true},{m:[76],b:0.5},{m:[76],b:0.5},{m:[72],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[59],b:0.5},{m:[64],b:0.5},{m:[59],b:0.5},{m:[57],b:0.5},{m:[59],b:0.5}] },
-        { num:14, rh:[{m:[74],b:0.5},{m:[72],b:0.5},{m:[72],b:0.5},{m:[71],b:0.25},{m:[72],b:0.25},{m:[72],b:0.5},{m:[],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[50],b:0.5},{m:[57],b:0.5},{m:[62],b:0.5},{m:[65],b:0.5},{m:[69],b:0.5},{m:[65],b:0.5},{m:[62],b:0.5},{m:[65],b:0.5}] },
-        { num:15, rh:[{m:[77],b:1.5},{m:[67],b:0.5},{m:[79],b:0.5},{m:[77],b:0.5},{m:[76],b:0.5},{m:[74],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:0.5},{m:[59],b:0.5},{m:[62],b:2}] },
-        { num:16, rh:[{m:[76],b:1.5},{m:[],b:0.5},{m:[76],b:0.5},{m:[76],b:0.5},{m:[79],b:1}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[],b:2}] },
-        { num:17, rh:[{m:[79],b:0.5},{m:[77],b:0.5},{m:[77],b:1},{m:[77],b:0.5,tie:true},{m:[77],b:0.5},{m:[81],b:1}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[59],b:0.5},{m:[64],b:0.5},{m:[59],b:0.5},{m:[57],b:0.5},{m:[59],b:0.5}] },
-        { num:18, rh:[{m:[81],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5},{m:[83],b:0.5},{m:[81],b:0.5,tie:true},{m:[81],b:0.5},{m:[76],b:0.25},{m:[74],b:0.25},{m:[72],b:0.5}], lh:[{m:[50],b:0.5},{m:[57],b:0.5},{m:[62],b:0.5},{m:[65],b:0.5},{m:[69],b:0.5},{m:[65],b:0.5},{m:[62],b:0.5},{m:[65],b:0.5}] },
-        { num:19, rh:[{m:[81],b:1.5},{m:[81],b:0.5},{m:[81],b:0.5},{m:[79],b:0.5},{m:[79],b:0.5},{m:[79],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:0.5},{m:[59],b:0.5},{m:[62],b:1},{m:[65],b:0.5},{m:[62],b:0.5}] },
-        { num:20, rh:[{m:[79],b:2,tie:true},{m:[79],b:0.5},{m:[69],b:0.5},{m:[79],b:0.5},{m:[77],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:0.5},{m:[59],b:0.25},{m:[62],b:0.25},{m:[65,67],b:1},{m:[59,62,65],b:1}] },
-        { num:21, rh:[{m:[76],b:1},{m:[76],b:0.5},{m:[77],b:0.5},{m:[76],b:1},{m:[76],b:0.5},{m:[77],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[59,64],b:0.5},{m:[55],b:0.5}] },
-        { num:22, rh:[{m:[79],b:0.5},{m:[81],b:0.5},{m:[79],b:0.5},{m:[77],b:0.25},{m:[76],b:0.25},{m:[76],b:0.5},{m:[76],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[57,60],b:0.5},{m:[52],b:0.5},{m:[57,60],b:0.5},{m:[52],b:0.5},{m:[57,60],b:0.5},{m:[52],b:0.5}] },
-        { num:23, rh:[{m:[84],b:1},{m:[84],b:0.75},{m:[84],b:0.25},{m:[83],b:0.5},{m:[79],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5}], lh:[{m:[41],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5}] },
-        { num:24, rh:[{m:[79],b:1},{m:[],b:1},{m:[],b:0.5},{m:[76],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5}] },
-        { num:25, rh:[{m:[84],b:1},{m:[84],b:0.75},{m:[84],b:0.25},{m:[83],b:0.5},{m:[79],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5}], lh:[{m:[41],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5}] },
-        { num:26, rh:[{m:[79],b:0.5},{m:[81],b:0.5},{m:[79],b:0.5},{m:[77],b:0.5},{m:[76],b:1},{m:[77],b:0.5},{m:[79],b:0.5}], lh:[{m:[40],b:0.5},{m:[47],b:0.5},{m:[],b:0.5},{m:[56,59,64],b:0.5},{m:[45],b:0.5},{m:[52],b:0.5},{m:[57,60,64],b:0.5},{m:[52],b:0.5}] },
-        { num:27, rh:[{m:[74],b:1},{m:[74],b:0.5},{m:[77],b:0.5},{m:[77],b:1},{m:[76],b:1}], lh:[{m:[38],b:0.5},{m:[45],b:0.5},{m:[50,53,57],b:0.5},{m:[45],b:0.5},{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59,62],b:0.5},{m:[50],b:0.5}] },
-        { num:28, rh:[{m:[72],b:1.5},{m:[67],b:0.25},{m:[72],b:0.25},{m:[72],b:1.5},{m:[],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:1},{m:[],b:2}] }
-      ]
-    },
-    {
-      id: "demo-twinkle",
-      title: "小星星（雙手阿爾貝提伴奏）",
-      subtitle: "莫札特主題・雙手入門範例",
-      key: "C",
-      timeSig: "4/4",
-      bpm: 96,
-      measures: [
-        { num:1, rh:[{m:[60],b:1},{m:[60],b:1},{m:[67],b:1},{m:[67],b:1}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[55],b:0.5},{m:[48],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[55],b:0.5}] },
-        { num:2, rh:[{m:[69],b:1},{m:[69],b:1},{m:[67],b:2}],               lh:[{m:[48],b:0.5},{m:[57],b:0.5},{m:[53],b:0.5},{m:[57],b:0.5},{m:[48],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[55],b:0.5}] },
-        { num:3, rh:[{m:[65],b:1},{m:[65],b:1},{m:[64],b:1},{m:[64],b:1}], lh:[{m:[47],b:0.5},{m:[55],b:0.5},{m:[53],b:0.5},{m:[55],b:0.5},{m:[48],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[55],b:0.5}] },
-        { num:4, rh:[{m:[62],b:1},{m:[62],b:1},{m:[60],b:2}],               lh:[{m:[43],b:0.5},{m:[53],b:0.5},{m:[50],b:0.5},{m:[53],b:0.5},{m:[48,52,55],b:2}] },
-        { num:5, rh:[{m:[67],b:1},{m:[67],b:1},{m:[65],b:1},{m:[65],b:1}], lh:[{m:[48,52],b:2},{m:[47,53],b:2}] },
-        { num:6, rh:[{m:[64],b:1},{m:[64],b:1},{m:[62],b:2}],               lh:[{m:[48,52],b:2},{m:[43,50,55],b:2}] },
-        { num:7, rh:[{m:[67],b:1},{m:[67],b:1},{m:[65],b:1},{m:[65],b:1}], lh:[{m:[48,52],b:2},{m:[45,53],b:2}] },
-        { num:8, rh:[{m:[64],b:1},{m:[64],b:1},{m:[62],b:2}],               lh:[{m:[48,52],b:2},{m:[43,47,55],b:2}] }
-      ]
-    },
-    {
-      id: "demo-canon",
-      title: "卡農 Canon in D（雙手精簡版）",
-      subtitle: "帕海貝爾・D 大調雙手對齊範例（可試切換首調／固定調）",
-      key: "D",
-      timeSig: "4/4",
-      bpm: 76,
-      measures: [
-        { num:1, rh:[{m:[78],b:2},{m:[76],b:2}], lh:[{m:[50],b:0.5},{m:[57],b:0.5},{m:[62],b:1},{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:1}] },
-        { num:2, rh:[{m:[74],b:2},{m:[73],b:2}], lh:[{m:[47],b:0.5},{m:[54],b:0.5},{m:[59],b:1},{m:[42],b:0.5},{m:[49],b:0.5},{m:[54],b:1}] },
-        { num:3, rh:[{m:[71],b:2},{m:[69],b:2}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:1},{m:[38],b:0.5},{m:[45],b:0.5},{m:[50],b:1}] },
-        { num:4, rh:[{m:[71],b:2},{m:[73],b:2}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:1},{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:1}] },
-        { num:5, rh:[{m:[74,78],b:1},{m:[78],b:0.5},{m:[79],b:0.5},{m:[76,73],b:1},{m:[76],b:0.5},{m:[78],b:0.5}], lh:[{m:[50],b:1},{m:[57],b:1},{m:[45],b:1},{m:[52],b:1}] },
-        { num:6, rh:[{m:[74],b:1},{m:[71],b:0.5},{m:[74],b:0.5},{m:[73],b:1},{m:[69],b:1}],                         lh:[{m:[47],b:1},{m:[54],b:1},{m:[42],b:1},{m:[49],b:1}] },
-        { num:7, rh:[{m:[71],b:1},{m:[67],b:0.5},{m:[71],b:0.5},{m:[69],b:1},{m:[66],b:1}],                         lh:[{m:[43],b:1},{m:[50],b:1},{m:[38],b:1},{m:[45],b:1}] },
-        { num:8, rh:[{m:[71],b:1},{m:[74],b:1},{m:[73,76],b:2}],                                                    lh:[{m:[43],b:1},{m:[50],b:1},{m:[45,52,57],b:2}] }
-      ]
-    },
-    {
-      id: "demo-elise",
-      title: "給愛麗絲 Für Elise（主題雙手）",
-      subtitle: "貝多芬・3/8 轉 3/4 清晰閱讀版",
-      key: "C",
-      timeSig: "3/4",
-      bpm: 112,
-      measures: [
-        { num:1, rh:[{m:[],b:2},{m:[76],b:0.5},{m:[75],b:0.5}], lh:[{m:[],b:3}] },
-        { num:2, rh:[{m:[76],b:0.5},{m:[75],b:0.5},{m:[76],b:0.5},{m:[71],b:0.5},{m:[74],b:0.5},{m:[72],b:0.5}], lh:[{m:[],b:3}] },
-        { num:3, rh:[{m:[69],b:1.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[69],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:0.5},{m:[],b:1.5}] },
-        { num:4, rh:[{m:[71],b:1.5},{m:[64],b:0.5},{m:[68],b:0.5},{m:[71],b:0.5}], lh:[{m:[40],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[],b:1.5}] },
-        { num:5, rh:[{m:[72],b:1.5},{m:[64],b:0.5},{m:[76],b:0.5},{m:[75],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:0.5},{m:[],b:1.5}] },
-        { num:6, rh:[{m:[76],b:0.5},{m:[75],b:0.5},{m:[76],b:0.5},{m:[71],b:0.5},{m:[74],b:0.5},{m:[72],b:0.5}], lh:[{m:[],b:3}] },
-        { num:7, rh:[{m:[69],b:1.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[69],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:0.5},{m:[],b:1.5}] },
-        { num:8, rh:[{m:[71],b:1.5},{m:[64],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[40],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[],b:1.5}] }
-      ]
-    }
-  ];
-
-  var AI_PROMPT_TEXT = [
-    "請你扮演專業鋼琴樂譜辨識專家，仔細閱讀我附上的五線譜圖片或 PDF（鋼琴雙手大譜表：上方高音譜號為右手 rh，下方低音譜號為左手 lh），精準轉換成以下 JSON 格式。",
-    "",
-    "嚴格規則：",
-    "1. 只回傳純 JSON，不要加任何前言、結語或註解。",
-    "2. 每個音符以標準 MIDI 音高數字表示：中央 C (C4) = 60，D4=62，E4=64，F4=65，G4=67，A4=69，B4=71，C5=72，C3=48，C2=36。",
-    "3. 一定要同時考量「調號」與「小節內臨時升降記號」來換算成實際 MIDI 音高。",
-    "4. 每個事件格式：{\"m\":[60,64], \"b\":1, \"tie\":false}",
-    "   - m：同時按下的 MIDI 音高陣列（單音寫 [67]，和弦寫 [48,52,55]，休止符寫 []）。",
-    "   - b：拍數（以四分音符為 1 拍：全音符=4、附點二分=3、二分=2、附點四分=1.5、四分=1、附點八分=0.75、八分=0.5、十六分=0.25）。",
-    "   - tie：若與前一個同音高延音線相連則為 true，否則省略。",
-    "5. 每一小節的 rh 與 lh 各自總拍數需盡量符合拍號（例如 4/4 拍每小節共 4 拍）。",
-    "",
-    "JSON 結構範例：",
-    "{",
-    "  \"title\": \"曲名（若圖中看不出請寫 未命名樂譜）\",",
-    "  \"subtitle\": \"作曲家或備註（可空字串）\",",
-    "  \"key\": \"C\",",
-    "  \"timeSig\": \"4/4\",",
-    "  \"bpm\": 90,",
-    "  \"measures\": [",
-    "    {",
-    "      \"num\": 1,",
-    "      \"rh\": [{\"m\":[60],\"b\":1}, {\"m\":[64],\"b\":1}, {\"m\":[67],\"b\":2}],",
-    "      \"lh\": [{\"m\":[48,55],\"b\":2}, {\"m\":[52,55],\"b\":2}]",
-    "    }",
-    "  ]",
-    "}"
-  ].join("\n");
+  // Lightweight offline fallback score (only used if offline before first load)
+  var FALLBACK_SCORE = {
+    id: "fallback-canon",
+    title: "卡農 Canon in D（離線內建示範）",
+    subtitle: "帕海貝爾・可從上方搜尋 924 首線上曲庫",
+    key: "D", timeSig: "4/4", bpm: 76,
+    measures: [
+      { num:1, chords:["D","A"],   rh:[{m:[78],b:2},{m:[76],b:2}], lh:[{m:[50],b:0.5},{m:[57],b:0.5},{m:[62],b:1},{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:1}] },
+      { num:2, chords:["Bm","F#m"],rh:[{m:[74],b:2},{m:[73],b:2}], lh:[{m:[47],b:0.5},{m:[54],b:0.5},{m:[59],b:1},{m:[42],b:0.5},{m:[49],b:0.5},{m:[54],b:1}] },
+      { num:3, chords:["G","D"],   rh:[{m:[71],b:2},{m:[69],b:2}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:1},{m:[38],b:0.5},{m:[45],b:0.5},{m:[50],b:1}] },
+      { num:4, chords:["G","A"],   rh:[{m:[71],b:2},{m:[73],b:2}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:1},{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:1}] }
+    ]
+  };
 
   // ===== State =====
   var prefs = {
-    viewMode: "sheet",
-    ovMps: 3,
-    ovFont: 21,
-    ovRhDy: 0,
-    ovLhDy: 0,
-    ovRhColor: "#c92a2a",
-    ovLhColor: "#1d4ed8",
-    ovWhiteBg: true,
-    ovShowRest: false,
     theme: "light",
     noAccidental: false,
     solfege: "movable",
     transpose: 0,
     handView: "both",
+    showChords: true,
     mpr: 4,
     noteSize: 21,
     muteRh: false,
@@ -842,40 +590,24 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     if (sp && typeof sp === "object") Object.assign(prefs, sp);
   } catch (e) {}
 
-  var apiCfg = { key: "", model: "gemini-2.5-flash" };
-  try {
-    var sa = JSON.parse(localStorage.getItem(STORE_API) || "null");
-    if (sa && typeof sa === "object") {
-      if (typeof sa.key === "string") apiCfg.key = sa.key;
-      if (typeof sa.model === "string") apiCfg.model = sa.model;
-    }
-  } catch (e) {}
-
   var library = [];
   try {
     var sl = JSON.parse(localStorage.getItem(STORE_LIB) || "[]");
     if (Array.isArray(sl)) library = sl;
   } catch (e) {}
 
-  var currentScore = null;
-  try {
-    var sc = JSON.parse(localStorage.getItem(STORE_CUR) || "null");
-    if (sc && Array.isArray(sc.measures) && sc.measures.length) currentScore = normalizeScore(sc);
-  } catch (e) {}
-  if (!currentScore) currentScore = deepClone(DEMOS[0]);
-
-  var uploadedFiles = []; // { name, type, size, base64, previewUrl }
-  var selectedEv = null;  // { mi, hand, ei, chordIdx }
+  var catalog = []; // [id, tradTitle, tradArtist, simpTitle, simpArtist, type, extra]
+  var activeFilter = "__AP__";
+  var activeSongId = "";
+  var currentScore = deepClone(FALLBACK_SCORE);
+  var selectedEv = null;
   var playing = { active: false, timers: [], ctx: null };
 
   // ===== Utils =====
-  function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function savePrefs() { try { localStorage.setItem(STORE_PREFS, JSON.stringify(prefs)); } catch (e) {} }
-  function saveApiCfg() { try { localStorage.setItem(STORE_API, JSON.stringify(apiCfg)); } catch (e) {} }
   function saveLib() { try { localStorage.setItem(STORE_LIB, JSON.stringify(library)); } catch (e) {} }
-  function saveCur() { try { localStorage.setItem(STORE_CUR, JSON.stringify(currentScore)); } catch (e) {} }
-
   function setStatus(id, msg, kind) {
     var el = document.getElementById(id);
     if (!el) return;
@@ -884,47 +616,24 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   }
 
   function parseKeyPc(keyStr) {
-    var s = String(keyStr || "C").trim().toUpperCase().replace(/^1\s*=\s*/, "").replace(/MAJOR|MAJ|大調/g, "").trim();
+    var raw = String(keyStr || "C").trim();
+    var mMinor = raw.match(/^([A-G][#b]?)\s*(?::\s*min|m(?!aj))/i);
+    if (mMinor) {
+      var mPc = KEY_NAME_MAP[mMinor[1].toUpperCase()];
+      if (mPc != null) return (mPc + 3) % 12; // relative major tonic for jianpu 1=
+    }
+    var s = raw.toUpperCase().replace(/^1\s*=\s*/, "").replace(/:.*$/, "").replace(/MAJOR|MAJ|大調/g, "").trim();
     if (KEY_NAME_MAP[s] != null) return KEY_NAME_MAP[s];
     if (KEY_NAME_MAP[s.slice(0,2)] != null) return KEY_NAME_MAP[s.slice(0,2)];
     if (KEY_NAME_MAP[s.slice(0,1)] != null) return KEY_NAME_MAP[s.slice(0,1)];
     return 0;
   }
-
-  function getKeyDefByPc(pc) {
-    var p = ((pc % 12) + 12) % 12;
-    return KEY_DEFS[p] || KEY_DEFS[0];
-  }
-
+  function getKeyDefByPc(pc) { return KEY_DEFS[((pc % 12) + 12) % 12] || KEY_DEFS[0]; }
   function parseTimeSig(ts) {
     var m = String(ts || "4/4").match(/(\d+)\s*\/\s*(\d+)/);
     var num = m ? Math.max(1, parseInt(m[1], 10)) : 4;
     var den = m ? Math.max(1, parseInt(m[2], 10)) : 4;
-    var beatsPerMeasure = num * (4 / den);
-    return { num: num, den: den, beats: beatsPerMeasure, text: num + "/" + den };
-  }
-
-  function normalizeEvent(ev) {
-    if (!ev || typeof ev !== "object") return { m: [], b: 1 };
-    var arr = [];
-    if (Array.isArray(ev.m)) {
-      arr = ev.m.map(function(n) { return Math.round(Number(n)); }).filter(function(n) { return isFinite(n) && n >= 21 && n <= 108; });
-    } else if (typeof ev.midi === "number" && isFinite(ev.midi)) {
-      arr = [Math.round(ev.midi)];
-    } else if (Array.isArray(ev.notes)) {
-      arr = ev.notes.map(noteNameToMidi).filter(function(n) { return n != null; });
-    }
-    arr.sort(function(a, b) { return a - b; });
-    // dedup
-    var uniq = [];
-    arr.forEach(function(x) { if (uniq.indexOf(x) < 0) uniq.push(x); });
-    var b = Number(ev.b != null ? ev.b : (ev.beats != null ? ev.beats : 1));
-    if (!isFinite(b) || b <= 0) b = 1;
-    b = Math.round(b * 100) / 100;
-    var out = { m: uniq, b: b };
-    if (ev.tie) out.tie = true;
-    if (ev.chord) out.chord = String(ev.chord);
-    return out;
+    return { num: num, den: den, beats: num * (4 / den), text: num + "/" + den };
   }
 
   function noteNameToMidi(name) {
@@ -933,22 +642,36 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     if (!m) return null;
     var base = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[m[1].toUpperCase()];
     var acc = (m[2] === "#" || m[2] === "♯") ? 1 : (m[2] === "b" || m[2] === "♭") ? -1 : 0;
-    var oct = parseInt(m[3], 10);
-    return (oct + 1) * 12 + base + acc;
+    return (parseInt(m[3], 10) + 1) * 12 + base + acc;
+  }
+
+  function normalizeEvent(ev) {
+    if (!ev || typeof ev !== "object") return { m: [], b: 1 };
+    var arr = Array.isArray(ev.m) ? ev.m.map(function(n){ return Math.round(Number(n)); }).filter(function(n){ return isFinite(n) && n >= 21 && n <= 108; }) : [];
+    arr.sort(function(a, b) { return a - b; });
+    var uniq = [];
+    arr.forEach(function(x) { if (uniq.indexOf(x) < 0) uniq.push(x); });
+    var b = Number(ev.b != null ? ev.b : 1);
+    if (!isFinite(b) || b <= 0) b = 1;
+    b = Math.round(b * 100) / 100;
+    var out = { m: uniq, b: b };
+    if (ev.tie) out.tie = true;
+    return out;
   }
 
   function normalizeScore(raw) {
-    var ts = parseTimeSig(raw.timeSig || raw.time || "4/4");
+    var ts = parseTimeSig(raw.timeSig || "4/4");
     var keyPc = parseKeyPc(raw.key || "C");
-    var bpm = Number(raw.bpm || raw.tempo || 88);
-    if (!isFinite(bpm) || bpm < 30 || bpm > 240) bpm = 88;
+    var bpm = Number(raw.bpm || 88);
+    if (!isFinite(bpm) || bpm < 35 || bpm > 220) bpm = 88;
     var measures = Array.isArray(raw.measures) ? raw.measures.map(function(ms, idx) {
       var rh = Array.isArray(ms.rh) ? ms.rh.map(normalizeEvent) : [];
       var lh = Array.isArray(ms.lh) ? ms.lh.map(normalizeEvent) : [];
       if (!rh.length) rh = [{ m: [], b: ts.beats }];
       if (!lh.length) lh = [{ m: [], b: ts.beats }];
-      return { num: idx + 1, rh: rh, lh: lh };
-    }) : [{ num: 1, rh: [{ m: [], b: ts.beats }], lh: [{ m: [], b: ts.beats }] }];
+      var chords = Array.isArray(ms.chords) ? ms.chords.filter(Boolean) : [];
+      return { num: idx + 1, chords: chords, rh: rh, lh: lh };
+    }) : [{ num: 1, chords: [], rh: [{ m: [], b: ts.beats }], lh: [{ m: [], b: ts.beats }] }];
 
     return {
       id: raw.id || ("sc-" + Date.now()),
@@ -961,47 +684,103 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     };
   }
 
-  // ===== Midi <-> Jianpu Conversion =====
+  // ===== Chord Formatting & Transposition =====
+  function formatPop909Chord(raw) {
+    if (!raw || raw === "N" || raw === "X") return "";
+    var m = String(raw).trim().match(/^([A-G][#b]?)(?::([^/]+))?(?:\/(.+))?$/);
+    if (!m) return "";
+    var root = m[1];
+    var qual = (m[2] || "maj").toLowerCase();
+    var qStr = "";
+    if (qual === "maj" || qual === "maj(9)" || qual === "maj9") qStr = "";
+    else if (qual === "min" || qual === "min(9)") qStr = "m";
+    else if (qual === "min7" || qual === "min9") qStr = "m7";
+    else if (qual === "maj7") qStr = "maj7";
+    else if (qual === "7") qStr = "7";
+    else if (qual === "sus4") qStr = "sus4";
+    else if (qual === "sus2") qStr = "sus2";
+    else if (qual.indexOf("dim") >= 0) qStr = "dim";
+    else if (qual.indexOf("aug") >= 0) qStr = "aug";
+    else if (qual === "min6") qStr = "m6";
+    else if (qual === "maj6") qStr = "6";
+    else if (qual.indexOf("min") === 0) qStr = "m";
+    return root + qStr;
+  }
+
+  function transposeChordSymbol(sym, effKey) {
+    if (!sym) return "";
+    var m = String(sym).match(/^([A-G][#b]?)(.*)$/);
+    if (!m) return sym;
+    var rootPc = KEY_NAME_MAP[m[1].toUpperCase()];
+    if (rootPc == null) return sym;
+    var suffix = m[2] || "";
+    var shift = effKey.noAccidental ? (-effKey.origPc) : prefs.transpose;
+    var newPc = ((rootPc + shift) % 12 + 12) % 12;
+    if (effKey.noAccidental) {
+      newPc = WHITE_SNAP_MAP[newPc];
+    }
+    var names = effKey.preferFlat && !effKey.noAccidental ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
+    return names[newPc] + suffix;
+  }
+
+  // Simple chord inference for AutoPiano / imported XML/MIDI without explicit chord labels
+  function inferMeasureChord(ms) {
+    var pcs = {};
+    var bass = null;
+    (ms.lh || []).forEach(function(ev) {
+      (ev.m || []).forEach(function(mid) {
+        if (bass == null || mid < bass) bass = mid;
+        pcs[mid % 12] = (pcs[mid % 12] || 0) + 2;
+      });
+    });
+    (ms.rh || []).forEach(function(ev) {
+      (ev.m || []).forEach(function(mid) { pcs[mid % 12] = (pcs[mid % 12] || 0) + 1; });
+    });
+    if (bass == null) return "";
+    var bestName = "", bestScore = -1;
+    var templates = [
+      { q:"",  iv:[0,4,7] },
+      { q:"m", iv:[0,3,7] },
+      { q:"7", iv:[0,4,7,10] },
+      { q:"m7",iv:[0,3,7,10] }
+    ];
+    for (var r = 0; r < 12; r++) {
+      for (var t = 0; t < templates.length; t++) {
+        var sc = 0;
+        templates[t].iv.forEach(function(d) { sc += (pcs[(r + d) % 12] || 0); });
+        if ((bass % 12) === r) sc += 2.5;
+        if (templates[t].iv.length === 3) sc += 0.3;
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestName = NOTE_NAMES_SHARP[r] + templates[t].q;
+        }
+      }
+    }
+    return bestScore >= 4 ? bestName : "";
+  }
+
+  // ===== Jianpu Conversion =====
   function getEffectiveKey() {
     var origPc = parseKeyPc(currentScore.key);
     var playPc = ((origPc + prefs.transpose) % 12 + 12) % 12;
     var keyDef = getKeyDefByPc(playPc);
     if (prefs.noAccidental) {
       return {
+        origPc: origPc,
         tonicPc: playPc,
         label: "1 = C（無升降・純白鍵" + (origPc !== 0 ? "，原調 " + currentScore.key : "") + "）",
-        preferFlat: keyDef.preferFlat,
+        preferFlat: false,
         transpose: prefs.transpose,
         noAccidental: true
       };
     }
     if (prefs.solfege === "fixed") {
-      return { tonicPc: 0, label: "1 = C（固定調，原調 " + keyDef.name + "）", preferFlat: keyDef.preferFlat, transpose: prefs.transpose, noAccidental: false };
+      return { origPc: origPc, tonicPc: 0, label: "1 = C（固定調，原調 " + keyDef.name + "）", preferFlat: keyDef.preferFlat, transpose: prefs.transpose, noAccidental: false };
     }
-    return { tonicPc: playPc, label: "1 = " + keyDef.name + (prefs.transpose ? "（移調 " + (prefs.transpose > 0 ? "+" : "") + prefs.transpose + "）" : ""), preferFlat: keyDef.preferFlat, transpose: prefs.transpose, noAccidental: false };
-  }
-
-  function midiToDisplayJianpu(storedMidi, effKey) {
-    var jp = midiToJianpu(storedMidi + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
-    if (effKey.noAccidental) {
-      return { deg: jp.deg, acc: 0, oct: jp.oct };
-    }
-    return jp;
-  }
-
-  function getPlaybackMidi(storedMidi) {
-    var effKey = getEffectiveKey();
-    if (!effKey.noAccidental) {
-      return Math.max(21, Math.min(108, storedMidi + prefs.transpose));
-    }
-    var jp = midiToDisplayJianpu(storedMidi, effKey);
-    return jianpuToMidi(jp.deg, 0, jp.oct, 0);
+    return { origPc: origPc, tonicPc: playPc, label: "1 = " + keyDef.name + (prefs.transpose ? "（移調 " + (prefs.transpose > 0 ? "+" : "") + prefs.transpose + "）" : ""), preferFlat: keyDef.preferFlat, transpose: prefs.transpose, noAccidental: false };
   }
 
   function midiToJianpu(midi, tonicPc, preferFlat) {
-    // Reference tonic in octave 4: 60 + tonicPc (e.g. C4=60, G4=67, F4=65)
-    // Wait: for keys A(9), Bb(10), B(11), middle tonic is closer at 57/58/59 (octave 3) or 60+tonicPc?
-    // Standard Taiwanese Jianpu uses tonic closest to C4: for pc >= 9 (A, Bb, B), tonic=57..59 keeps melody centered in middle register without excess low dots!
     var baseTonic = tonicPc >= 9 ? (48 + tonicPc) : (60 + tonicPc);
     var rel = midi - baseTonic;
     var oct = Math.floor(rel / 12);
@@ -1010,36 +789,47 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     return { deg: info.deg, acc: info.acc, oct: oct };
   }
 
+  function midiToDisplayJianpu(storedMidi, effKey) {
+    var jp = midiToJianpu(storedMidi + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
+    if (effKey.noAccidental) return { deg: jp.deg, acc: 0, oct: jp.oct };
+    return jp;
+  }
+
   function jianpuToMidi(deg, acc, oct, tonicPc) {
     var baseTonic = tonicPc >= 9 ? (48 + tonicPc) : (60 + tonicPc);
     var semi = MAJOR_OFFSETS[Math.max(0, Math.min(6, deg - 1))] + (acc || 0);
     return Math.max(21, Math.min(108, baseTonic + oct * 12 + semi));
   }
 
+  function getPlaybackMidi(storedMidi) {
+    var effKey = getEffectiveKey();
+    if (!effKey.noAccidental) return Math.max(21, Math.min(108, storedMidi + prefs.transpose));
+    var jp = midiToDisplayJianpu(storedMidi, effKey);
+    return jianpuToMidi(jp.deg, 0, jp.oct, 0);
+  }
+
   function describeDuration(b) {
-    // Returns { underlines: 0|1|2|3, dot: bool, dashes: int }
     var eps = 0.06;
-    if (Math.abs(b - 4) < eps)    return { underlines: 0, dot: false, dashes: 3 };
-    if (Math.abs(b - 3.5) < eps)  return { underlines: 0, dot: true,  dashes: 2 };
-    if (Math.abs(b - 3) < eps)    return { underlines: 0, dot: false, dashes: 2 };
-    if (Math.abs(b - 2.5) < eps)  return { underlines: 0, dot: false, dashes: 1, extra: "·" };
-    if (Math.abs(b - 2) < eps)    return { underlines: 0, dot: false, dashes: 1 };
-    if (Math.abs(b - 1.5) < eps)  return { underlines: 0, dot: true,  dashes: 0 };
-    if (Math.abs(b - 1) < eps)    return { underlines: 0, dot: false, dashes: 0 };
-    if (Math.abs(b - 0.75) < eps) return { underlines: 1, dot: true,  dashes: 0 };
-    if (Math.abs(b - 0.5) < eps)  return { underlines: 1, dot: false, dashes: 0 };
-    if (Math.abs(b - 0.375) < eps)return { underlines: 2, dot: true,  dashes: 0 };
-    if (Math.abs(b - 0.25) < eps) return { underlines: 2, dot: false, dashes: 0 };
-    if (b < 0.25)                 return { underlines: 3, dot: false, dashes: 0 };
-    if (b > 4)                    return { underlines: 0, dot: false, dashes: Math.min(5, Math.round(b) - 1) };
-    if (b > 1.25 && b < 1.8)      return { underlines: 0, dot: true,  dashes: 0 };
-    if (b > 0.6 && b < 0.9)       return { underlines: 1, dot: true,  dashes: 0 };
-    if (b > 0.3 && b < 0.6)       return { underlines: 1, dot: false, dashes: 0 };
+    if (Math.abs(b - 4) < eps)     return { underlines: 0, dot: false, dashes: 3 };
+    if (Math.abs(b - 3.5) < eps)   return { underlines: 0, dot: true,  dashes: 2 };
+    if (Math.abs(b - 3) < eps)     return { underlines: 0, dot: false, dashes: 2 };
+    if (Math.abs(b - 2) < eps)     return { underlines: 0, dot: false, dashes: 1 };
+    if (Math.abs(b - 1.5) < eps)   return { underlines: 0, dot: true,  dashes: 0 };
+    if (Math.abs(b - 1) < eps)     return { underlines: 0, dot: false, dashes: 0 };
+    if (Math.abs(b - 0.75) < eps)  return { underlines: 1, dot: true,  dashes: 0 };
+    if (Math.abs(b - 0.5) < eps)   return { underlines: 1, dot: false, dashes: 0 };
+    if (Math.abs(b - 0.375) < eps) return { underlines: 2, dot: true,  dashes: 0 };
+    if (Math.abs(b - 0.25) < eps)  return { underlines: 2, dot: false, dashes: 0 };
+    if (b < 0.25)                  return { underlines: 3, dot: false, dashes: 0 };
+    if (b > 2.2)                   return { underlines: 0, dot: false, dashes: Math.min(3, Math.round(b) - 1) };
+    if (b > 1.25)                  return { underlines: 0, dot: true,  dashes: 0 };
+    if (b > 0.62)                  return { underlines: 1, dot: true,  dashes: 0 };
+    if (b > 0.32)                  return { underlines: 1, dot: false, dashes: 0 };
     return { underlines: 0, dot: false, dashes: 0 };
   }
 
-  // ===== Render Sheet =====
-  function renderNoteHtml(jp, hand) {
+  // ===== Render Double-Hand Jianpu + Chords Sheet =====
+  function renderNoteHtml(jp) {
     var hi = jp.oct > 0 ? Math.min(2, jp.oct) : 0;
     var lo = jp.oct < 0 ? Math.min(2, -jp.oct) : 0;
     var hiHtml = "";
@@ -1057,53 +847,30 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       for (var u = 0; u < dur.underlines; u++) uHtml += '<span class="jp-uline"></span>';
       uHtml += '</span>';
     }
-
     var coreHtml = "";
     if (!ev.m || !ev.m.length) {
-      // Rest
-      coreHtml = '<span class="jp-core">' +
-        '<span class="jp-note">' +
-          '<span class="jp-hi-dots"></span>' +
-          '<span class="jp-digit-wrap"><span class="jp-digit rest">0</span></span>' +
-        '</span>' +
-        uHtml +
-        '<span class="jp-lo-dots"></span>' +
-      '</span>';
+      coreHtml = '<span class="jp-core"><span class="jp-note"><span class="jp-hi-dots"></span><span class="jp-digit-wrap"><span class="jp-digit rest">0</span></span></span>' + uHtml + '<span class="jp-lo-dots"></span></span>';
     } else if (ev.m.length === 1) {
       var jp = midiToDisplayJianpu(ev.m[0], effKey);
-      var nh = renderNoteHtml(jp, hand);
+      var nh = renderNoteHtml(jp);
       var loHtml = "";
       for (var l = 0; l < nh.loCount; l++) loHtml += '<span class="jp-dot"></span>';
-      coreHtml = '<span class="jp-core">' +
-        '<span class="jp-note">' +
-          '<span class="jp-hi-dots">' + nh.hiHtml + '</span>' +
-          '<span class="jp-digit-wrap">' + nh.accHtml + '<span class="jp-digit">' + nh.deg + '</span></span>' +
-        '</span>' +
-        uHtml +
-        '<span class="jp-lo-dots">' + loHtml + '</span>' +
-      '</span>';
+      coreHtml = '<span class="jp-core"><span class="jp-note"><span class="jp-hi-dots">' + nh.hiHtml + '</span><span class="jp-digit-wrap">' + nh.accHtml + '<span class="jp-digit">' + nh.deg + '</span></span></span>' + uHtml + '<span class="jp-lo-dots">' + loHtml + '</span></span>';
     } else {
-      // Chord stacked vertically (lowest at bottom, highest at top)
-      var seenChord = {};
-      var chordNotes = [];
+      var seenC = {}, cNotes = [];
       ev.m.forEach(function(mid) {
         var jp2 = midiToDisplayJianpu(mid, effKey);
-        var key = jp2.oct + ":" + jp2.deg + ":" + jp2.acc;
-        if (!seenChord[key]) { seenChord[key] = 1; chordNotes.push(jp2); }
+        var k = jp2.oct + ":" + jp2.deg + ":" + jp2.acc;
+        if (!seenC[k]) { seenC[k] = 1; cNotes.push(jp2); }
       });
-      var items = chordNotes.map(function(jp2) {
-        var nh2 = renderNoteHtml(jp2, hand);
+      var items = cNotes.map(function(jp2) {
+        var nh2 = renderNoteHtml(jp2);
         var lo2 = "";
         for (var k = 0; k < nh2.loCount; k++) lo2 += '<span class="jp-dot"></span>';
-        return '<span class="jp-note">' +
-          (nh2.hiHtml ? '<span class="jp-hi-dots">' + nh2.hiHtml + '</span>' : '') +
-          '<span class="jp-digit-wrap">' + nh2.accHtml + '<span class="jp-digit">' + nh2.deg + '</span></span>' +
-          (lo2 ? '<span class="jp-lo-dots" style="min-height:0">' + lo2 + '</span>' : '') +
-        '</span>';
+        return '<span class="jp-note">' + (nh2.hiHtml ? '<span class="jp-hi-dots">' + nh2.hiHtml + '</span>' : '') + '<span class="jp-digit-wrap">' + nh2.accHtml + '<span class="jp-digit">' + nh2.deg + '</span></span>' + (lo2 ? '<span class="jp-lo-dots" style="min-height:0">' + lo2 + '</span>' : '') + '</span>';
       }).join("");
       coreHtml = '<span class="jp-core"><span class="jp-chord">' + items + '</span>' + uHtml + '</span>';
     }
-
     var dotHtml = dur.dot ? '<span class="jp-aug-dot">·</span>' : '';
     var dashHtml = "";
     if (dur.dashes > 0) {
@@ -1112,12 +879,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       dashHtml = '<span class="jp-dashes">' + ds.join("") + '</span>';
     }
     var tieHtml = ev.tie ? '<span class="jp-tie-mark" title="延音線">⌒</span>' : '';
-    var chordLbl = (hand === "rh" && ev.chord) ? '<span class="jp-chord-label">' + esc(ev.chord) + '</span>' : '';
-
-    return '<span class="jp-ev' + (isSel ? ' selected' : '') + '" data-mi="' + mi + '" data-hand="' + hand + '" data-ei="' + ei + '" style="flex-grow:' + Math.max(0.4, ev.b) + '">' +
-      chordLbl + tieHtml +
-      '<span class="jp-body">' + coreHtml + dotHtml + dashHtml + '</span>' +
-    '</span>';
+    return '<span class="jp-ev' + (isSel ? ' selected' : '') + '" data-mi="' + mi + '" data-hand="' + hand + '" data-ei="' + ei + '" style="flex-grow:' + Math.max(0.4, ev.b) + '">' + tieHtml + '<span class="jp-body">' + coreHtml + dotHtml + dashHtml + '</span></span>';
   }
 
   function renderSheet() {
@@ -1127,7 +889,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 
     document.getElementById("scoreTitleInput").value = currentScore.title;
     document.getElementById("sheetTitle").textContent = currentScore.title;
-    document.getElementById("sheetSubtitle").textContent = currentScore.subtitle || "點擊任一音符即可校對修改；點小節編號可從該小節開始試聽";
+    document.getElementById("sheetSubtitle").textContent = currentScore.subtitle || "點小節編號可從該小節開始試聽；點任一音符可微調";
     document.getElementById("sheetKeyText").textContent = effKey.label;
     document.getElementById("sheetTimeText").textContent = ts.text;
     document.getElementById("sheetBpmText").textContent = "♩ = " + currentScore.bpm;
@@ -1135,6 +897,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     document.getElementById("bpmLabel").textContent = currentScore.bpm;
 
     var modeTxt = prefs.handView === "rh" ? "只看右手（高音）" : prefs.handView === "lh" ? "只看左手（低音）" : "鋼琴雙手簡譜（右高音／左低音）";
+    if (prefs.showChords) modeTxt += "＋和弦";
     document.getElementById("sheetHandModeText").textContent = modeTxt;
 
     var mpr = prefs.mpr;
@@ -1152,57 +915,596 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         var rhHtml = ms.rh.map(function(ev, ei) { return renderEventHtml(ev, mi, "rh", ei, effKey); }).join("");
         var lhHtml = ms.lh.map(function(ev, ei) { return renderEventHtml(ev, mi, "lh", ei, effKey); }).join("");
 
-        var lanes = "";
+        var chordHtml = "";
+        if (prefs.showChords && ms.chords && ms.chords.length) {
+          var uniqC = [];
+          ms.chords.forEach(function(ch) {
+            var tr = transposeChordSymbol(ch, effKey);
+            if (tr && uniqC[uniqC.length - 1] !== tr) uniqC.push(tr);
+          });
+          chordHtml = '<span class="measure-chords">' + uniqC.map(function(c) { return '<span class="chord-tag">' + esc(c) + '</span>'; }).join("") + '</span>';
+        }
+
+        var lanes = '<div class="measure-top-row">' +
+          '<span class="measure-num" data-play-from="' + mi + '" title="從第 ' + (mi + 1) + ' 小節試聽">' + (mi + 1) + '</span>' +
+          chordHtml +
+        '</div>';
         if (prefs.handView !== "lh") {
           lanes += '<div class="hand-lane rh-lane' + (prefs.handView === "rh" ? ' solo-lane' : '') + '">' + rhHtml + '</div>';
         }
         if (prefs.handView !== "rh") {
           lanes += '<div class="hand-lane lh-lane' + (prefs.handView === "lh" ? ' solo-lane' : '') + '">' + lhHtml + '</div>';
         }
-        cols += '<div class="measure-col' + (isLast ? ' is-last-measure' : '') + '">' +
-          '<span class="measure-num" data-play-from="' + mi + '" title="從第 ' + (mi + 1) + ' 小節開始試聽">' + (mi + 1) + '</span>' +
-          lanes +
-        '</div>';
+        cols += '<div class="measure-col' + (isLast ? ' is-last-measure' : '') + '">' + lanes + '</div>';
       }
 
-      var braceTags = "";
-      if (prefs.handView === "both") {
-        braceTags = '<span class="sys-hand-tag rh">右</span><span class="sys-hand-tag lh">左</span>';
-      } else if (prefs.handView === "rh") {
-        braceTags = '<span class="sys-hand-tag rh">右</span>';
-      } else {
-        braceTags = '<span class="sys-hand-tag lh">左</span>';
-      }
+      var braceTags = prefs.handView === "both"
+        ? '<span class="sys-hand-tag rh">右</span><span class="sys-hand-tag lh">左</span>'
+        : (prefs.handView === "rh" ? '<span class="sys-hand-tag rh">右</span>' : '<span class="sys-hand-tag lh">左</span>');
 
       html += '<div class="system-row" style="--mpr:' + slice.length + '">' +
-        '<div class="sys-brace-col">' + braceTags + '</div>' +
+        '<div class="sys-brace-col' + (prefs.showChords ? '' : ' no-chords') + '">' + braceTags + '</div>' +
         '<div class="sys-measures">' + cols + '</div>' +
       '</div>';
     }
     document.getElementById("sheetBody").innerHTML = html;
     syncControlButtons();
-    saveCur();
   }
 
   function syncControlButtons() {
-    document.querySelectorAll("[data-acc-mode]").forEach(function(b) {
-      var isNat = b.getAttribute("data-acc-mode") === "natural";
-      b.classList.toggle("on", isNat === !!prefs.noAccidental);
-    });
+    document.querySelectorAll("[data-acc-mode]").forEach(function(b) { b.classList.toggle("on", (b.getAttribute("data-acc-mode") === "natural") === !!prefs.noAccidental); });
     document.querySelectorAll("[data-solfege]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-solfege") === prefs.solfege); });
     document.querySelectorAll("[data-handview]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-handview") === prefs.handView); });
     document.querySelectorAll("[data-mpr]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-mpr")) === prefs.mpr); });
     document.querySelectorAll("[data-nsize]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-nsize")) === prefs.noteSize); });
+    document.getElementById("btnToggleChords").classList.toggle("on", !!prefs.showChords);
     var trBtn = document.getElementById("btnTransReset");
-    if (trBtn) {
-      trBtn.textContent = prefs.transpose === 0 ? "原調" : ((prefs.transpose > 0 ? "+" : "") + prefs.transpose + " 半音");
-      trBtn.classList.toggle("on", prefs.transpose !== 0);
-    }
+    trBtn.textContent = prefs.transpose === 0 ? "原調" : ((prefs.transpose > 0 ? "+" : "") + prefs.transpose + " 半音");
+    trBtn.classList.toggle("on", prefs.transpose !== 0);
     document.getElementById("btnMuteRh").classList.toggle("on", !prefs.muteRh);
     document.getElementById("btnMuteRh").textContent = prefs.muteRh ? "🔇 右手" : "🔊 右手";
     document.getElementById("btnMuteLh").classList.toggle("on", !prefs.muteLh);
     document.getElementById("btnMuteLh").textContent = prefs.muteLh ? "🔇 左手" : "🔊 左手";
     document.getElementById("btnMetro").classList.toggle("on", prefs.metro);
+  }
+
+  // ===== GitHub Dual-CDN Fetcher (raw.githubusercontent + jsDelivr fallback) =====
+  function fetchWithFallback(urls, asBuf) {
+    var idx = 0;
+    function next() {
+      if (idx >= urls.length) return Promise.reject(new Error("線上曲庫暫時無法連線，請稍後重試"));
+      var u = urls[idx++];
+      return fetch(u).then(function(r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return asBuf ? r.arrayBuffer() : r.text();
+      }).catch(function() { return next(); });
+    }
+    return next();
+  }
+
+  // ===== MIDI Timing & Track Parser (for POP909 & AutoPiano MIDI & local .mid) =====
+  function parseMidiWithTiming(arrayBuf) {
+    var dv = new DataView(arrayBuf);
+    var pos = 0;
+    function readStr(n) { var s = ""; for (var i = 0; i < n; i++) s += String.fromCharCode(dv.getUint8(pos++)); return s; }
+    function readVLQ() { var v = 0, b = 0; do { b = dv.getUint8(pos++); v = (v << 7) | (b & 0x7f); } while (b & 0x80); return v; }
+    if (readStr(4) !== "MThd") throw new Error("不是有效的 MIDI 檔");
+    var hdrLen = dv.getUint32(pos); pos += 4;
+    pos += 2;
+    var nTrk = dv.getUint16(pos); pos += 2;
+    var tpq = dv.getUint16(pos); pos += 2;
+    if (hdrLen > 6) pos += (hdrLen - 6);
+
+    var tempoEvents = [], tsNum = 4, tsDen = 4, keyName = "C";
+    var tracks = [];
+    for (var t = 0; t < nTrk; t++) {
+      if (pos + 8 > dv.byteLength) break;
+      if (readStr(4) !== "MTrk") break;
+      var len = dv.getUint32(pos); pos += 4;
+      var end = pos + len;
+      var tick = 0, rs = 0, name = "";
+      var active = {}, notes = [];
+      while (pos < end) {
+        tick += readVLQ();
+        var st = dv.getUint8(pos);
+        if (st & 0x80) { rs = st; pos++; } else { st = rs; }
+        if (st === 0xff) {
+          var mt = dv.getUint8(pos++), ml = readVLQ();
+          if (mt === 0x03) {
+            var ns = ""; for (var i = 0; i < ml; i++) ns += String.fromCharCode(dv.getUint8(pos + i));
+            name = ns.trim();
+          } else if (mt === 0x51 && ml === 3) {
+            var us = (dv.getUint8(pos) << 16) | (dv.getUint8(pos + 1) << 8) | dv.getUint8(pos + 2);
+            if (us > 0) tempoEvents.push({ tick: tick, us: us });
+          } else if (mt === 0x58 && ml >= 2) {
+            tsNum = dv.getUint8(pos); tsDen = Math.pow(2, dv.getUint8(pos + 1));
+          } else if (mt === 0x59 && ml >= 1) {
+            keyName = FIFTHS_TO_KEY[String(dv.getInt8(pos))] || "C";
+          }
+          pos += ml;
+        } else if (st === 0xf0 || st === 0xf7) {
+          pos += readVLQ();
+        } else {
+          var cmd = st & 0xf0;
+          if (cmd === 0x90 || cmd === 0x80) {
+            var note = dv.getUint8(pos++), vel = dv.getUint8(pos++);
+            if (cmd === 0x90 && vel > 0) {
+              active[note] = tick;
+            } else if (active[note] != null) {
+              notes.push({ startTick: active[note], endTick: Math.max(active[note] + 1, tick), midi: note });
+              delete active[note];
+            }
+          } else if (cmd === 0xc0 || cmd === 0xd0) pos += 1;
+          else pos += 2;
+        }
+      }
+      pos = end;
+      tracks.push({ name: name, notes: notes });
+    }
+    tempoEvents.sort(function(a, b) { return a.tick - b.tick; });
+    if (!tempoEvents.length || tempoEvents[0].tick > 0) tempoEvents.unshift({ tick: 0, us: 500000 });
+
+    var segs = [], curSec = 0;
+    for (var s = 0; s < tempoEvents.length; s++) {
+      if (s > 0) curSec += ((tempoEvents[s].tick - tempoEvents[s - 1].tick) / tpq) * (tempoEvents[s - 1].us / 1e6);
+      segs.push({ tick: tempoEvents[s].tick, sec: curSec, us: tempoEvents[s].us });
+    }
+    function tickToSec(tk) {
+      var lo = 0, hi = segs.length - 1;
+      while (lo < hi) {
+        var mid = (lo + hi + 1) >> 1;
+        if (segs[mid].tick <= tk) lo = mid; else hi = mid - 1;
+      }
+      return segs[lo].sec + ((tk - segs[lo].tick) / tpq) * (segs[lo].us / 1e6);
+    }
+    tracks.forEach(function(tr) {
+      tr.notes.forEach(function(n) { n.t0 = tickToSec(n.startTick); n.t1 = tickToSec(n.endTick); });
+    });
+    var midTempo = tempoEvents[Math.floor(tempoEvents.length / 2)].us;
+    return { tpq: tpq, tracks: tracks, bpm: Math.round(60000000 / midTempo), timeSig: tsNum + "/" + tsDen, key: keyName };
+  }
+
+  // ===== Load & Convert POP909 Song (MIDI + Beats + Chords + Key) =====
+  function loadPop909Song(entry) {
+    var id = entry[0], title = entry[1], artist = entry[2];
+    var rawBase = "https://raw.githubusercontent.com/music-x-lab/POP909-Dataset/master/POP909/" + id + "/";
+    var cdnBase = "https://cdn.jsdelivr.net/gh/music-x-lab/POP909-Dataset@master/POP909/" + id + "/";
+
+    return Promise.all([
+      fetchWithFallback([rawBase + id + ".mid", cdnBase + id + ".mid"], true),
+      fetchWithFallback([rawBase + "beat_midi.txt", cdnBase + "beat_midi.txt"], false),
+      fetchWithFallback([rawBase + "chord_midi.txt", cdnBase + "chord_midi.txt"], false),
+      fetchWithFallback([rawBase + "key_audio.txt", cdnBase + "key_audio.txt"], false).catch(function(){ return "0 100 C:maj"; })
+    ]).then(function(res) {
+      var midi = parseMidiWithTiming(res[0]);
+      var beats = res[1].trim().split(/\r?\n/).map(function(l) { return l.trim().split(/\s+/).map(Number); }).filter(function(a) { return a.length >= 3 && isFinite(a[0]); });
+      var chords = res[2].trim().split(/\r?\n/).map(function(l) { return l.trim().split(/\s+/); }).filter(function(a) { return a.length >= 3; })
+        .map(function(a) { return { t0: Number(a[0]), t1: Number(a[1]), label: formatPop909Chord(a[2]) }; });
+      var keyLine = (res[3].trim().split(/\r?\n/)[0] || "").trim().split(/\s+/);
+      var keyRaw = keyLine[2] || midi.key || "C:maj";
+
+      // Extract downbeats
+      var downbeats = [];
+      beats.forEach(function(b, i) { if (b[2] === 1) downbeats.push({ idx: i, t: b[0] }); });
+      if (downbeats.length < 2) throw new Error("曲目拍點資料不足");
+
+      // Estimate beats per measure (usually 4 or 3)
+      var diffCounts = {};
+      for (var d = 0; d < Math.min(20, downbeats.length - 1); d++) {
+        var diff = downbeats[d + 1].idx - downbeats[d].idx;
+        if (diff >= 2 && diff <= 6) diffCounts[diff] = (diffCounts[diff] || 0) + 1;
+      }
+      var beatsPerM = 4, bestC = 0;
+      Object.keys(diffCounts).forEach(function(k) { if (diffCounts[k] > bestC) { bestC = diffCounts[k]; beatsPerM = Number(k); } });
+      if (beatsPerM === 2) beatsPerM = 4; // POP909 often marks 4/4 in 2/4 pairs or 4 beats; check actual avg beat duration
+      var avgBeatSec = (downbeats[Math.min(8, downbeats.length - 1)].t - downbeats[0].t) /
+                       Math.max(1, downbeats[Math.min(8, downbeats.length - 1)].idx - downbeats[0].idx);
+      var bpm = Math.max(48, Math.min(180, Math.round(60 / avgBeatSec)));
+      var timeSig = (beatsPerM === 3) ? "3/4" : "4/4";
+
+      // Find MELODY, BRIDGE, PIANO tracks
+      var melTrk = midi.tracks.find(function(t) { return /MELODY/i.test(t.name); });
+      var brgTrk = midi.tracks.find(function(t) { return /BRIDGE/i.test(t.name); });
+      var pnoTrk = midi.tracks.find(function(t) { return /PIANO/i.test(t.name); });
+      var melNotes = melTrk ? melTrk.notes : [];
+      var pnoNotes = pnoTrk ? pnoTrk.notes : [];
+      var brgNotes = brgTrk ? brgTrk.notes : [];
+
+      function quantizeWindow(notes, tStart, tEnd, totalBeats, stepBeats) {
+        var dur = tEnd - tStart;
+        if (dur <= 0.05) return [{ m: [], b: totalBeats }];
+        var inWin = notes.filter(function(n) { return n.t0 >= tStart - 0.04 && n.t0 < tEnd - 0.04; });
+        if (!inWin.length) return [{ m: [], b: totalBeats }];
+        var grid = {};
+        inWin.forEach(function(n) {
+          var relBeat = ((n.t0 - tStart) / dur) * totalBeats;
+          var qBeat = Math.max(0, Math.round(relBeat / stepBeats) * stepBeats);
+          if (qBeat >= totalBeats - 0.01) return;
+          var key = qBeat.toFixed(2);
+          if (!grid[key]) grid[key] = [];
+          if (grid[key].indexOf(n.midi) < 0) grid[key].push(n.midi);
+        });
+        var posList = Object.keys(grid).map(Number).sort(function(a, b) { return a - b; });
+        var out = [], cur = 0;
+        posList.forEach(function(p, idx) {
+          if (p - cur >= stepBeats - 0.01) out.push({ m: [], b: Math.round((p - cur) * 4) / 4 });
+          var nextP = (idx + 1 < posList.length) ? posList[idx + 1] : totalBeats;
+          var bLen = Math.max(stepBeats, Math.round((nextP - p) * 4) / 4);
+          var mids = grid[p.toFixed(2)].sort(function(a, b) { return a - b; });
+          // Cap LH dense clusters to clean max 3 notes (bass + harmony)
+          if (mids.length > 3) mids = [mids[0], mids[Math.floor(mids.length / 2)], mids[mids.length - 1]];
+          out.push(normalizeEvent({ m: mids, b: bLen }));
+          cur = p + bLen;
+        });
+        if (totalBeats - cur >= stepBeats - 0.01) out.push({ m: [], b: Math.round((totalBeats - cur) * 4) / 4 });
+        return out.length ? out : [{ m: [], b: totalBeats }];
+      }
+
+      var measures = [];
+      // Merge 2-beat POP909 bars into 4-beat bars if downbeat spacing is 2
+      var firstDiff = downbeats[1].idx - downbeats[0].idx;
+      var stride = (firstDiff === 2 && beatsPerM === 4) ? 2 : 1;
+
+      for (var i = 0; i + stride < downbeats.length; i += stride) {
+        var tStart = downbeats[i].t;
+        var tEnd = downbeats[i + stride].t;
+        if (tEnd - tStart < 0.25) continue;
+
+        // Gather chords in this measure
+        var mChords = [];
+        chords.forEach(function(c) {
+          var overlap = Math.min(tEnd, c.t1) - Math.max(tStart, c.t0);
+          if (overlap > (tEnd - tStart) * 0.22 && c.label) {
+            if (mChords[mChords.length - 1] !== c.label) mChords.push(c.label);
+          }
+        });
+
+        // Right hand: MELODY; if silent in this measure (intro/interlude), use upper PIANO/BRIDGE notes >= 60
+        var rhSrc = melNotes.filter(function(n) { return n.t0 >= tStart - 0.04 && n.t0 < tEnd - 0.04; });
+        if (!rhSrc.length) {
+          rhSrc = brgNotes.concat(pnoNotes).filter(function(n) { return n.t0 >= tStart - 0.04 && n.t0 < tEnd - 0.04 && n.midi >= 60; });
+        }
+        // Left hand: PIANO accompaniment < 64
+        var lhSrc = pnoNotes.filter(function(n) { return n.t0 >= tStart - 0.04 && n.t0 < tEnd - 0.04 && n.midi < 64; });
+
+        var rh = quantizeWindow(rhSrc, tStart, tEnd, beatsPerM, 0.25);
+        var lh = quantizeWindow(lhSrc, tStart, tEnd, beatsPerM, 0.5);
+        measures.push({ num: measures.length + 1, chords: mChords, rh: rh, lh: lh });
+      }
+
+      // Trim leading/trailing completely empty measures
+      while (measures.length > 4 && measures[0].rh.every(function(e){return !e.m.length;}) && measures[0].lh.every(function(e){return !e.m.length;})) measures.shift();
+      while (measures.length > 4 && measures[measures.length-1].rh.every(function(e){return !e.m.length;}) && measures[measures.length-1].lh.every(function(e){return !e.m.length;})) measures.pop();
+      measures.forEach(function(m, idx) { m.num = idx + 1; });
+
+      return normalizeScore({
+        id: "pop909-" + id,
+        title: title + (artist ? "（" + artist + "）" : ""),
+        subtitle: "POP909 專業鋼琴編曲＋和弦（右主旋律／左鋼琴伴奏）",
+        key: keyRaw,
+        timeSig: timeSig,
+        bpm: bpm,
+        measures: measures
+      });
+    });
+  }
+
+  // ===== Load & Convert AutoPiano XML-JSON (13 classic piano scores) =====
+  function loadAutoPianoXmlSong(entry) {
+    var id = entry[0], title = entry[1], artist = entry[2], fileName = entry[6];
+    var enc = encodeURIComponent(fileName);
+    var urls = [
+      "https://raw.githubusercontent.com/AutoPiano/AutoPiano/master/static/xmlscore/" + enc,
+      "https://cdn.jsdelivr.net/gh/AutoPiano/AutoPiano@master/static/xmlscore/" + enc
+    ];
+    return fetchWithFallback(urls, false).then(function(txt) {
+      var data = JSON.parse(txt);
+      var unit = Number(data.timeUnit || 800);
+      var bpm = Number(data.perMinute || 80);
+
+      function parseStaffVoice(staffObj) {
+        if (!staffObj || typeof staffObj !== "object") return [];
+        var keys = Object.keys(staffObj);
+        if (!keys.length) return [];
+        // Merge voices or take primary voice
+        var arr = staffObj[keys[0]] || [];
+        var out = [];
+        arr.forEach(function(n) {
+          var b = Math.max(0.25, Math.round((Number(n.duration || unit) / unit) * 4) / 4);
+          var mid = n.rest ? null : noteNameToMidi(n.noteName);
+          if (n.chord && out.length) {
+            if (mid != null && out[out.length - 1].m.indexOf(mid) < 0) out[out.length - 1].m.push(mid);
+          } else {
+            out.push(normalizeEvent({ m: mid != null ? [mid] : [], b: b, tie: n.tie === "stop" }));
+          }
+        });
+        return out;
+      }
+
+      // Estimate key from note histogram (prefer major key matching pitch classes)
+      var hist = new Array(12).fill(0);
+      var measures = (data.measures || []).map(function(m, idx) {
+        var rh = parseStaffVoice(m.staff1);
+        var lh = parseStaffVoice(m.staff2);
+        rh.concat(lh).forEach(function(ev) { (ev.m || []).forEach(function(mid) { hist[mid % 12]++; }); });
+        var ms = { num: idx + 1, chords: [], rh: rh.length ? rh : [{ m: [], b: 4 }], lh: lh.length ? lh : [{ m: [], b: 4 }] };
+        var inferred = inferMeasureChord(ms);
+        if (inferred) ms.chords = [inferred];
+        return ms;
+      });
+
+      var bestKeyPc = 0, bestScore = -1;
+      for (var k = 0; k < 12; k++) {
+        var sc = 0;
+        MAJOR_OFFSETS.forEach(function(off) { sc += hist[(k + off) % 12]; });
+        if (sc > bestScore) { bestScore = sc; bestKeyPc = k; }
+      }
+      var firstBeats = measures[0] ? Math.round(measures[0].rh.reduce(function(a, e) { return a + e.b; }, 0)) : 4;
+      var ts = (firstBeats === 3) ? "3/4" : "4/4";
+
+      return normalizeScore({
+        id: id,
+        title: title + (artist ? "（" + artist + "）" : ""),
+        subtitle: "AutoPiano 鋼琴雙手原譜（已自動標記推算和弦）",
+        key: getKeyDefByPc(bestKeyPc).name,
+        timeSig: ts,
+        bpm: bpm,
+        measures: measures
+      });
+    });
+  }
+
+  // ===== Convert Generic MIDI (AutoPiano .mid or Local User .mid) =====
+  function convertGenericMidi(arrayBuf, title, subtitle) {
+    var midi = parseMidiWithTiming(arrayBuf);
+    var noteTracks = midi.tracks.filter(function(t) { return t.notes.length > 0; });
+    if (!noteTracks.length) throw new Error("MIDI 檔案中找不到音符");
+
+    var rhNotes = [], lhNotes = [];
+    if (noteTracks.length >= 2) {
+      noteTracks.sort(function(a, b) { return b.notes.length - a.notes.length; });
+      var t0 = noteTracks[0].notes, t1 = noteTracks[1].notes;
+      var avg0 = t0.reduce(function(s, n) { return s + n.midi; }, 0) / t0.length;
+      var avg1 = t1.reduce(function(s, n) { return s + n.midi; }, 0) / t1.length;
+      if (avg0 >= avg1) { rhNotes = t0; lhNotes = t1; } else { rhNotes = t1; lhNotes = t0; }
+    } else {
+      noteTracks[0].notes.forEach(function(n) { if (n.midi >= 60) rhNotes.push(n); else lhNotes.push(n); });
+    }
+
+    var ts = parseTimeSig(midi.timeSig);
+    var ticksPerM = midi.tpq * ts.beats;
+    var maxTick = 0;
+    rhNotes.concat(lhNotes).forEach(function(n) { if (n.endTick > maxTick) maxTick = n.endTick; });
+    var totalM = Math.min(160, Math.max(1, Math.ceil(maxTick / ticksPerM)));
+
+    function qHand(notes, mStart) {
+      var mEnd = mStart + ticksPerM;
+      var inM = notes.filter(function(n) { return n.startTick >= mStart - midi.tpq * 0.08 && n.startTick < mEnd - midi.tpq * 0.08; });
+      if (!inM.length) return [{ m: [], b: ts.beats }];
+      var grid = {};
+      inM.forEach(function(n) {
+        var rb = Math.max(0, Math.round(((n.startTick - mStart) / midi.tpq) * 4) / 4);
+        if (rb >= ts.beats - 0.01) return;
+        var k = rb.toFixed(2);
+        if (!grid[k]) grid[k] = [];
+        if (grid[k].indexOf(n.midi) < 0) grid[k].push(n.midi);
+      });
+      var ps = Object.keys(grid).map(Number).sort(function(a, b) { return a - b; });
+      var out = [], cur = 0;
+      ps.forEach(function(p, i) {
+        if (p - cur >= 0.25) out.push({ m: [], b: Math.round((p - cur) * 4) / 4 });
+        var nextP = i + 1 < ps.length ? ps[i + 1] : ts.beats;
+        var bl = Math.max(0.25, Math.round((nextP - p) * 4) / 4);
+        out.push(normalizeEvent({ m: grid[p.toFixed(2)], b: bl }));
+        cur = p + bl;
+      });
+      if (ts.beats - cur >= 0.25) out.push({ m: [], b: Math.round((ts.beats - cur) * 4) / 4 });
+      return out.length ? out : [{ m: [], b: ts.beats }];
+    }
+
+    var measures = [];
+    for (var mi = 0; mi < totalM; mi++) {
+      var st = mi * ticksPerM;
+      var ms = { num: mi + 1, chords: [], rh: qHand(rhNotes, st), lh: qHand(lhNotes, st) };
+      var inf = inferMeasureChord(ms);
+      if (inf) ms.chords = [inf];
+      measures.push(ms);
+    }
+    return normalizeScore({ title: title, subtitle: subtitle, key: midi.key, timeSig: midi.timeSig, bpm: midi.bpm, measures: measures });
+  }
+
+  function loadAutoPianoMidiSong(entry) {
+    var id = entry[0], title = entry[1], artist = entry[2], fileName = entry[6];
+    var enc = encodeURIComponent(fileName);
+    var urls = [
+      "https://raw.githubusercontent.com/AutoPiano/AutoPiano/master/static/midi/" + enc,
+      "https://cdn.jsdelivr.net/gh/AutoPiano/AutoPiano@master/static/midi/" + enc
+    ];
+    return fetchWithFallback(urls, true).then(function(buf) {
+      var sc = convertGenericMidi(buf, title + (artist ? "（" + artist + "）" : ""), "AutoPiano 雙手鋼琴 MIDI（已自動標記和弦）");
+      sc.id = id;
+      return sc;
+    });
+  }
+
+  // ===== MusicXML (.xml / .musicxml / .mxl) Local Importer =====
+  async function extractMxlToXmlString(arrayBuf) {
+    var bytes = new Uint8Array(arrayBuf), dv = new DataView(arrayBuf), files = {}, pos = 0;
+    while (pos + 30 < bytes.length) {
+      if (dv.getUint32(pos, true) !== 0x04034b50) break;
+      var method = dv.getUint16(pos + 8, true);
+      var compSize = dv.getUint32(pos + 18, true);
+      var nameLen = dv.getUint16(pos + 26, true);
+      var extraLen = dv.getUint16(pos + 28, true);
+      var name = new TextDecoder("utf-8").decode(bytes.subarray(pos + 30, pos + 30 + nameLen));
+      var dataStart = pos + 30 + nameLen + extraLen;
+      if (compSize === 0 && (dv.getUint16(pos + 6, true) & 0x08)) {
+        var np = dataStart;
+        while (np + 4 < bytes.length) {
+          var sig = dv.getUint32(np, true);
+          if (sig === 0x04034b50 || sig === 0x02014b50 || sig === 0x08074b50) break;
+          np++;
+        }
+        compSize = np - dataStart;
+      }
+      var compData = bytes.subarray(dataStart, dataStart + compSize);
+      var rawBytes = null;
+      if (method === 0) rawBytes = compData;
+      else if (method === 8 && typeof DecompressionStream === "function") {
+        var ds = new DecompressionStream("deflate-raw");
+        var w = ds.writable.getWriter(); w.write(compData); w.close();
+        rawBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      }
+      if (rawBytes) files[name] = new TextDecoder("utf-8").decode(rawBytes);
+      pos = dataStart + compSize;
+      if (pos + 4 <= bytes.length && dv.getUint32(pos, true) === 0x08074b50) pos += 16;
+    }
+    var xmlKey = Object.keys(files).find(function(k) { return /\.xml$|\.musicxml$/i.test(k) && k.indexOf("META-INF") < 0; });
+    if (!xmlKey) throw new Error("無法從 .mxl 找到 MusicXML 樂譜檔");
+    return files[xmlKey];
+  }
+
+  function parseMusicXML(xmlText, fallbackTitle) {
+    var doc = new DOMParser().parseFromString(xmlText, "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("MusicXML 格式解析失敗");
+    var title = (doc.querySelector("work-title") && doc.querySelector("work-title").textContent.trim()) ||
+                (doc.querySelector("movement-title") && doc.querySelector("movement-title").textContent.trim()) || fallbackTitle || "匯入樂譜";
+    var fifthsEl = doc.querySelector("key > fifths");
+    var keyName = FIFTHS_TO_KEY[fifthsEl ? String(parseInt(fifthsEl.textContent, 10) || 0) : "0"] || "C";
+    var bEl = doc.querySelector("time > beats"), btEl = doc.querySelector("time > beat-type");
+    var timeSig = (bEl && btEl) ? (bEl.textContent.trim() + "/" + btEl.textContent.trim()) : "4/4";
+    var soundEl = doc.querySelector("sound[tempo]");
+    var bpm = soundEl ? Math.round(Number(soundEl.getAttribute("tempo")) || 88) : 88;
+    var parts = Array.prototype.slice.call(doc.querySelectorAll("part"));
+    if (!parts.length) throw new Error("樂譜中找不到任何聲部");
+    var p1Measures = Array.prototype.slice.call(parts[0].querySelectorAll(":scope > measure"));
+    var hasMultiStaff = !!parts[0].querySelector("staves") && Number(parts[0].querySelector("staves").textContent) >= 2;
+    var useTwoParts = !hasMultiStaff && parts.length >= 2;
+    var stepMap = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+    var divisions = 1;
+
+    function extractMeasure(mEl, targetStaff) {
+      var dEl = mEl.querySelector("attributes > divisions");
+      if (dEl && Number(dEl.textContent) > 0) divisions = Number(dEl.textContent);
+      var evs = [], cur = 0, lastSt = 0;
+      Array.prototype.slice.call(mEl.children).forEach(function(nd) {
+        var tag = nd.tagName.toLowerCase();
+        if (tag === "backup") { cur = Math.max(0, cur - Number((nd.querySelector("duration") || {}).textContent || 0)); return; }
+        if (tag === "forward") { cur += Number((nd.querySelector("duration") || {}).textContent || 0); return; }
+        if (tag !== "note" || nd.querySelector("grace")) return;
+        var stNum = Number((nd.querySelector("staff") || {}).textContent || 1);
+        var isCh = !!nd.querySelector("chord");
+        var dur = Number((nd.querySelector("duration") || {}).textContent || 0);
+        var stTick = isCh ? lastSt : cur;
+        if (!isCh) { lastSt = cur; cur += dur; }
+        if (targetStaff != null && stNum !== targetStaff) return;
+        var midi = null;
+        if (!nd.querySelector("rest")) {
+          var pEl = nd.querySelector("pitch");
+          if (pEl) {
+            var stp = (pEl.querySelector("step") || {}).textContent || "C";
+            var alt = Number((pEl.querySelector("alter") || {}).textContent || 0);
+            var oct = Number((pEl.querySelector("octave") || {}).textContent || 4);
+            midi = (oct + 1) * 12 + (stepMap[stp.toUpperCase()] || 0) + alt;
+          }
+        }
+        evs.push({ start: stTick, dur: dur, midi: midi, tie: !!nd.querySelector('tie[type="stop"]') });
+      });
+      var bySt = {};
+      evs.forEach(function(ev) {
+        if (!bySt[ev.start]) bySt[ev.start] = { dur: ev.dur, m: [], tie: ev.tie };
+        if (ev.midi != null) bySt[ev.start].m.push(ev.midi);
+        if (ev.dur > 0 && (!bySt[ev.start].dur || ev.dur < bySt[ev.start].dur)) bySt[ev.start].dur = ev.dur;
+      });
+      return Object.keys(bySt).map(Number).sort(function(a, b) { return a - b; }).map(function(k) {
+        var g = bySt[k];
+        return normalizeEvent({ m: g.m, b: Math.max(0.25, Math.round((g.dur / divisions) * 4) / 4), tie: g.tie && g.m.length > 0 });
+      });
+    }
+
+    var tsInfo = parseTimeSig(timeSig);
+    var outMeasures = p1Measures.map(function(mEl, i) {
+      var rh, lh;
+      if (hasMultiStaff) { rh = extractMeasure(mEl, 1); lh = extractMeasure(mEl, 2); }
+      else if (useTwoParts) {
+        var p2m = parts[1].querySelectorAll(":scope > measure")[i];
+        rh = extractMeasure(mEl, null); lh = p2m ? extractMeasure(p2m, null) : [];
+      } else {
+        var all = extractMeasure(mEl, null);
+        rh = all.map(function(e) { return { m: e.m.filter(function(x){ return x >= 60; }), b: e.b, tie: e.tie }; });
+        lh = all.map(function(e) { return { m: e.m.filter(function(x){ return x < 60; }), b: e.b, tie: e.tie }; });
+      }
+      var ms = { num: i + 1, chords: [], rh: rh.length ? rh : [{ m: [], b: tsInfo.beats }], lh: lh.length ? lh : [{ m: [], b: tsInfo.beats }] };
+      var inf = inferMeasureChord(ms);
+      if (inf) ms.chords = [inf];
+      return ms;
+    });
+    return normalizeScore({ title: title, subtitle: "由 MusicXML 本機轉換雙手簡譜", key: keyName, timeSig: timeSig, bpm: bpm, measures: outMeasures });
+  }
+
+  // ===== Catalog Search & Selection =====
+  function renderSongGrid() {
+    var q = (document.getElementById("dbSearchInput").value || "").trim().toLowerCase();
+    var list;
+    if (q) {
+      list = catalog.filter(function(item) {
+        var hay = (item[1] + " " + item[2] + " " + item[3] + " " + item[4]).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    } else if (activeFilter === "__AP__") {
+      list = catalog.filter(function(item) { return item[5] === "ax" || item[5] === "am"; });
+    } else if (activeFilter) {
+      var fq = activeFilter.toLowerCase();
+      list = catalog.filter(function(item) {
+        return (item[1] + " " + item[2] + " " + item[3] + " " + item[4]).toLowerCase().indexOf(fq) >= 0;
+      });
+    } else {
+      list = catalog;
+    }
+
+    document.getElementById("dbCountLbl").textContent = "找到 " + list.length + " 首";
+    var grid = document.getElementById("songGrid");
+    if (!list.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:16px;text-align:center;color:var(--sub);font-weight:800">曲庫裡找不到「' + esc(q) + '」。你可以試試只輸入關鍵字，或點上方「🎼 匯入樂譜檔」直接匯入該曲的 MIDI／MusicXML 檔！</div>';
+      return;
+    }
+
+    var shown = list.slice(0, 80);
+    grid.innerHTML = shown.map(function(item) {
+      var isAp = item[5] === "ax" || item[5] === "am";
+      var badge = isAp ? '<span class="song-badge xml">雙手原譜</span>' : '<span class="song-badge chord">含和弦＋雙手</span>';
+      var isOn = activeSongId === item[0];
+      return '<button type="button" class="song-item' + (isOn ? ' on' : '') + '" data-sid="' + esc(item[0]) + '">' +
+        '<div class="song-item-top"><span class="song-item-title">' + esc(item[1]) + '</span>' + badge + '</div>' +
+        '<span class="song-item-artist">' + esc(item[2] || "鋼琴譜") + '</span>' +
+      '</button>';
+    }).join("") + (list.length > 80 ? '<div style="grid-column:1/-1;text-align:center;font-size:12.5px;color:var(--sub);padding:6px">共 ' + list.length + ' 首，目前顯示前 80 首，請輸入歌名或歌手縮小搜尋</div>' : '');
+  }
+
+  function selectCatalogSong(sid, autoScroll) {
+    var entry = catalog.find(function(x) { return x[0] === sid; });
+    if (!entry) return;
+    stopPlayback();
+    activeSongId = sid;
+    renderSongGrid();
+    setStatus("dbStatus", "正在從曲庫讀取《" + entry[1] + "》並轉成雙手簡譜與和弦…", "");
+
+    var p = (entry[5] === "ax") ? loadAutoPianoXmlSong(entry)
+          : (entry[5] === "am") ? loadAutoPianoMidiSong(entry)
+          : loadPop909Song(entry);
+
+    p.then(function(score) {
+      currentScore = score;
+      prefs.transpose = 0;
+      selectedEv = null;
+      document.getElementById("noteEditor").classList.add("hidden");
+      renderSheet();
+      renderLibrary();
+      setStatus("dbStatus", "✅ 已載入《" + score.title + "》（共 " + score.measures.length + " 小節，原調 " + score.key + "，可直接試聽、移調或切換無升降純白鍵）", "ok");
+      if (autoScroll) document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+    }).catch(function(err) {
+      setStatus("dbStatus", "載入《" + entry[1] + "》失敗：" + (err && err.message ? err.message : "網路異常"), "err");
+    });
   }
 
   // ===== Web Audio Piano Synthesizer =====
@@ -1221,34 +1523,19 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     var now = startTime != null ? startTime : ctx.currentTime;
     var freq = 440 * Math.pow(2, (midi - 69) / 12);
     var master = ctx.createGain();
-    var vol = Math.min(0.28, Math.max(0.05, (gainScale || 0.18)));
+    var vol = Math.min(0.26, Math.max(0.04, gainScale || 0.16));
     master.gain.setValueAtTime(0.0001, now);
     master.gain.linearRampToValueAtTime(vol, now + 0.012);
-    master.gain.exponentialRampToValueAtTime(vol * 0.45, now + Math.min(0.25, durSec * 0.6));
+    master.gain.exponentialRampToValueAtTime(vol * 0.42, now + Math.min(0.25, durSec * 0.6));
     master.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.18, durSec + 0.14));
     master.connect(ctx.destination);
 
-    // Warm piano-like partials (fundamental + 2nd + 3rd harmonic)
-    var osc1 = ctx.createOscillator();
-    osc1.type = "triangle";
-    osc1.frequency.setValueAtTime(freq, now);
-
-    var osc2 = ctx.createOscillator();
-    var g2 = ctx.createGain();
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(freq * 2, now);
-    g2.gain.setValueAtTime(0.32, now);
-
-    var osc3 = ctx.createOscillator();
-    var g3 = ctx.createGain();
-    osc3.type = "sine";
-    osc3.frequency.setValueAtTime(freq * 3, now);
-    g3.gain.setValueAtTime(0.10, now);
-
-    osc1.connect(master);
-    osc2.connect(g2); g2.connect(master);
-    osc3.connect(g3); g3.connect(master);
-
+    var osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), osc3 = ctx.createOscillator();
+    var g2 = ctx.createGain(), g3 = ctx.createGain();
+    osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, now);
+    osc2.type = "sine"; osc2.frequency.setValueAtTime(freq * 2, now); g2.gain.setValueAtTime(0.3, now);
+    osc3.type = "sine"; osc3.frequency.setValueAtTime(freq * 3, now); g3.gain.setValueAtTime(0.09, now);
+    osc1.connect(master); osc2.connect(g2); g2.connect(master); osc3.connect(g3); g3.connect(master);
     var stopAt = now + Math.max(0.2, durSec + 0.18);
     osc1.start(now); osc2.start(now); osc3.start(now);
     osc1.stop(stopAt); osc2.stop(stopAt); osc3.stop(stopAt);
@@ -1258,11 +1545,9 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     var ctx = ensureAudioCtx();
     if (!ctx) return;
     var now = startTime != null ? startTime : ctx.currentTime;
-    var osc = ctx.createOscillator();
-    var g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(accent ? 1200 : 880, now);
-    g.gain.setValueAtTime(accent ? 0.14 : 0.07, now);
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(accent ? 1200 : 880, now);
+    g.gain.setValueAtTime(accent ? 0.13 : 0.06, now);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
     osc.connect(g); g.connect(ctx.destination);
     osc.start(now); osc.stop(now + 0.05);
@@ -1299,15 +1584,12 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       var lhSum = ms.lh.reduce(function(a, e) { return a + e.b; }, 0);
       var mBeats = Math.max(rhSum, lhSum, ts.beats);
 
-      // Metronome
       if (prefs.metro) {
-        var wholeBeats = Math.ceil(mBeats);
-        for (var mb = 0; mb < wholeBeats; mb++) {
+        for (var mb = 0; mb < Math.ceil(mBeats); mb++) {
           playClick(mb === 0, baseTime + (curBeatOffset + mb) * secPerBeat);
         }
       }
 
-      // Schedule both hands
       ["rh", "lh"].forEach(function(hand) {
         var muted = (hand === "rh" && prefs.muteRh) || (hand === "lh" && prefs.muteLh);
         var bOff = 0;
@@ -1316,14 +1598,10 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
           var evDurSec = Math.max(0.12, ev.b * secPerBeat * 0.94);
           var delayMs = Math.max(0, (evStartSec - ctx.currentTime) * 1000);
           var endMs = delayMs + Math.max(90, ev.b * secPerBeat * 920);
-
           if (!muted && !ev.tie && ev.m && ev.m.length) {
-            var gainPerNote = (hand === "rh" ? 0.20 : 0.14) / Math.sqrt(ev.m.length);
-            ev.m.forEach(function(mid) {
-              playPianoNote(getPlaybackMidi(mid), evDurSec, gainPerNote, evStartSec);
-            });
+            var gain = (hand === "rh" ? 0.19 : 0.12) / Math.sqrt(ev.m.length);
+            ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), evDurSec, gain, evStartSec); });
           }
-
           (function(mIdx, hName, eIdx) {
             var t1 = setTimeout(function() {
               if (!playing.active) return;
@@ -1336,808 +1614,177 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
             }, endMs);
             playing.timers.push(t1, t2);
           })(mi, hand, ei);
-
           bOff += ev.b;
         });
       });
-
       curBeatOffset += mBeats;
     }
-
-    var finishTimer = setTimeout(function() { stopPlayback(); }, (curBeatOffset * secPerBeat + 0.35) * 1000);
-    playing.timers.push(finishTimer);
+    playing.timers.push(setTimeout(stopPlayback, (curBeatOffset * secPerBeat + 0.35) * 1000));
   }
 
   // ===== Note Editor =====
+  function getSelectedEvent() {
+    if (!selectedEv) return null;
+    var ms = currentScore.measures[selectedEv.mi];
+    return (ms && ms[selectedEv.hand]) ? (ms[selectedEv.hand][selectedEv.ei] || null) : null;
+  }
   function openEditor(mi, hand, ei) {
-    var ms = currentScore.measures[mi];
-    if (!ms || !ms[hand] || !ms[hand][ei]) return;
     selectedEv = { mi: mi, hand: hand, ei: ei, chordIdx: 0 };
-    renderSheet();
-    refreshEditorUI();
+    renderSheet(); refreshEditorUI();
     var ed = document.getElementById("noteEditor");
     ed.classList.remove("hidden");
     ed.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
-
   function closeEditor() {
     selectedEv = null;
     document.getElementById("noteEditor").classList.add("hidden");
     renderSheet();
   }
-
-  function getSelectedEvent() {
-    if (!selectedEv) return null;
-    var ms = currentScore.measures[selectedEv.mi];
-    if (!ms || !ms[selectedEv.hand]) return null;
-    return ms[selectedEv.hand][selectedEv.ei] || null;
-  }
-
   function refreshEditorUI() {
     var ev = getSelectedEvent();
     if (!ev) { closeEditor(); return; }
     var effKey = getEffectiveKey();
-    var handName = selectedEv.hand === "rh" ? "右手（高音）" : "左手（低音）";
-    document.getElementById("edTitle").textContent = "第 " + (selectedEv.mi + 1) + " 小節・" + handName + " 第 " + (selectedEv.ei + 1) + " 音";
-    document.getElementById("edSub").textContent = ev.m.length > 1 ? "和弦（" + ev.m.length + " 個音）" : (ev.m.length === 1 ? "單音" : "休止符");
-
-    // Chord note selector
+    document.getElementById("edTitle").textContent = "第 " + (selectedEv.mi + 1) + " 小節・" + (selectedEv.hand === "rh" ? "右手" : "左手") + " 第 " + (selectedEv.ei + 1) + " 音";
+    document.getElementById("edSub").textContent = ev.m.length > 1 ? "和弦（" + ev.m.length + " 音）" : (ev.m.length === 1 ? "單音" : "休止符");
     var chordBar = document.getElementById("edChordBar");
     if (ev.m.length > 1) {
       if (selectedEv.chordIdx >= ev.m.length) selectedEv.chordIdx = ev.m.length - 1;
       chordBar.classList.remove("hidden");
-      chordBar.innerHTML = '<span class="ctrl-lbl">選擇和弦內音</span>' + ev.m.map(function(mid, idx) {
-        var jp = midiToJianpu(mid + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
-        var acc = jp.acc === 1 ? "#" : jp.acc === -1 ? "b" : "";
-        var oct = jp.oct > 0 ? "↑".repeat(jp.oct) : jp.oct < 0 ? "↓".repeat(-jp.oct) : "";
-        return '<button type="button" class="pill-btn' + (idx === selectedEv.chordIdx ? ' on' : '') + '" data-ed-cidx="' + idx + '">' + acc + jp.deg + oct + '</button>';
+      chordBar.innerHTML = '<span class="ctrl-lbl">和弦內音</span>' + ev.m.map(function(mid, idx) {
+        var jp = midiToDisplayJianpu(mid, effKey);
+        return '<button type="button" class="pill-btn' + (idx === selectedEv.chordIdx ? ' on' : '') + '" data-ed-cidx="' + idx + '">' + (jp.acc===1?"#":jp.acc===-1?"b":"") + jp.deg + '</button>';
       }).join("");
-    } else {
-      selectedEv.chordIdx = 0;
-      chordBar.classList.add("hidden");
-      chordBar.innerHTML = "";
-    }
+    } else { selectedEv.chordIdx = 0; chordBar.classList.add("hidden"); chordBar.innerHTML = ""; }
 
     var curMidi = ev.m.length ? ev.m[selectedEv.chordIdx] : null;
-    var curJp = curMidi != null ? midiToJianpu(curMidi + effKey.transpose, effKey.tonicPc, effKey.preferFlat) : { deg: 0, acc: 0, oct: 0 };
-
+    var curJp = curMidi != null ? midiToDisplayJianpu(curMidi, effKey) : { deg: 0, acc: 0, oct: 0 };
     document.querySelectorAll("[data-ed-deg]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-ed-deg")) === curJp.deg); });
     document.querySelectorAll("[data-ed-acc]").forEach(function(b) { b.classList.toggle("on", curMidi != null && Number(b.getAttribute("data-ed-acc")) === curJp.acc); });
     document.querySelectorAll("[data-ed-oct]").forEach(function(b) { b.classList.toggle("on", curMidi != null && Number(b.getAttribute("data-ed-oct")) === curJp.oct); });
     document.querySelectorAll("[data-ed-dur]").forEach(function(b) { b.classList.toggle("on", Math.abs(Number(b.getAttribute("data-ed-dur")) - ev.b) < 0.04); });
-    document.getElementById("edToggleTie").classList.toggle("on", !!ev.tie);
     document.getElementById("edDelChordNote").disabled = ev.m.length <= 1;
   }
-
   function updateSelectedNotePitch(newDeg, newAcc, newOct) {
-    var ev = getSelectedEvent();
-    if (!ev) return;
-    if (newDeg === 0) {
-      ev.m = [];
-      renderSheet(); refreshEditorUI();
-      return;
-    }
+    var ev = getSelectedEvent(); if (!ev) return;
+    if (newDeg === 0) { ev.m = []; renderSheet(); refreshEditorUI(); return; }
     var effKey = getEffectiveKey();
     var curMidi = ev.m.length ? ev.m[selectedEv.chordIdx] : (selectedEv.hand === "rh" ? 60 : 48);
     var curJp = midiToJianpu(curMidi + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
-    var deg = newDeg != null ? newDeg : (curJp.deg || 1);
-    var acc = newAcc != null ? newAcc : curJp.acc;
-    var oct = newOct != null ? newOct : (ev.m.length ? curJp.oct : (selectedEv.hand === "rh" ? 0 : -1));
-    var targetPlayMidi = jianpuToMidi(deg, acc, oct, effKey.tonicPc);
-    var storedMidi = Math.max(21, Math.min(108, targetPlayMidi - effKey.transpose));
-    if (!ev.m.length) {
-      ev.m = [storedMidi];
-      selectedEv.chordIdx = 0;
-    } else {
-      ev.m[selectedEv.chordIdx] = storedMidi;
-      ev.m.sort(function(a, b) { return a - b; });
-      selectedEv.chordIdx = Math.max(0, ev.m.indexOf(storedMidi));
-    }
-    playPianoNote(targetPlayMidi, 0.45, 0.2);
-    renderSheet();
-    refreshEditorUI();
+    var targetPlay = jianpuToMidi(newDeg != null ? newDeg : (curJp.deg || 1), newAcc != null ? newAcc : curJp.acc, newOct != null ? newOct : (ev.m.length ? curJp.oct : (selectedEv.hand === "rh" ? 0 : -1)), effKey.tonicPc);
+    var stored = Math.max(21, Math.min(108, targetPlay - effKey.transpose));
+    if (!ev.m.length) { ev.m = [stored]; selectedEv.chordIdx = 0; }
+    else { ev.m[selectedEv.chordIdx] = stored; ev.m.sort(function(a, b) { return a - b; }); selectedEv.chordIdx = Math.max(0, ev.m.indexOf(stored)); }
+    playPianoNote(getPlaybackMidi(stored), 0.45, 0.2);
+    renderSheet(); refreshEditorUI();
   }
 
-  // ===== Gemini AI Image/PDF Recognition =====
-  function handleUploadFiles(files) {
-    var arr = Array.prototype.slice.call(files || []);
-    if (!arr.length) return;
-    arr.forEach(function(f) {
-      if (!f.type.startsWith("image/") && f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) return;
-      var reader = new FileReader();
-      reader.onload = function() {
-        var dataUrl = String(reader.result || "");
-        var comma = dataUrl.indexOf(",");
-        var b64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
-        var mime = f.type || (/\.pdf$/i.test(f.name) ? "application/pdf" : "image/png");
-        uploadedFiles.push({
-          name: f.name || ("截圖-" + (uploadedFiles.length + 1) + ".png"),
-          type: mime,
-          size: f.size,
-          base64: b64,
-          previewUrl: mime.startsWith("image/") ? dataUrl : null
-        });
-        renderUploadList();
-      };
-      reader.readAsDataURL(f);
-    });
-  }
-
-  function renderUploadList() {
-    var box = document.getElementById("uploadFileList");
-    var runBtn = document.getElementById("btnRunAi");
-    if (!uploadedFiles.length) {
-      box.classList.add("hidden");
-      box.innerHTML = "";
-      runBtn.disabled = true;
-      return;
-    }
-    box.classList.remove("hidden");
-    runBtn.disabled = false;
-    box.innerHTML = uploadedFiles.map(function(f, idx) {
-      var thumb = f.previewUrl ? '<img src="' + f.previewUrl + '" alt="">' : '<div class="pdf-ico">PDF</div>';
-      var kb = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
-      return '<div class="file-chip">' + thumb +
-        '<div class="file-chip-info"><span class="file-chip-name" title="' + esc(f.name) + '">' + esc(f.name) + '</span><span class="file-chip-size">' + kb + '</span></div>' +
-        '<button type="button" class="file-chip-del" data-fdel="' + idx + '" aria-label="移除">✕</button>' +
-      '</div>';
-    }).join("");
-  }
-
-  function extractJsonFromText(text) {
-    var clean = String(text || "").trim();
-    var fence = clean.match(/```(?:json)?\s*([\s\S]*?)```/i);
-    if (fence) clean = fence[1].trim();
-    var first = clean.indexOf("{");
-    var last = clean.lastIndexOf("}");
-    if (first >= 0 && last > first) clean = clean.slice(first, last + 1);
-    return JSON.parse(clean);
-  }
-
-  function runAiRecognition() {
-    if (!uploadedFiles.length) {
-      setStatus("aiStatus", "請先選擇或貼上五線譜圖片／PDF。", "err");
-      return;
-    }
-    if (!apiCfg.key.trim()) {
-      document.getElementById("apiBox").classList.remove("hidden");
-      document.getElementById("apiKeyInput").focus();
-      setStatus("aiStatus", "尚未填入 Gemini API Key。請先填好免費 Key 並儲存，或點「📋 複製免 Key 轉譜指令」搭配任何 AI 使用！", "err");
-      return;
-    }
-
-    var btn = document.getElementById("btnRunAi");
-    btn.disabled = true;
-    setStatus("aiStatus", "AI 正在仔細判讀五線譜右手與左手音符（約 10～25 秒）…", "");
-
-    var hint = (document.getElementById("aiHintInput").value || "").trim();
-    var prompt = AI_PROMPT_TEXT + (hint ? ("\n\n使用者補充說明：" + hint) : "");
-
-    var parts = [{ text: prompt }];
-    uploadedFiles.forEach(function(f) {
-      parts.push({ inline_data: { mime_type: f.type, data: f.base64 } });
-    });
-
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(apiCfg.model || "gemini-2.5-flash") + ":generateContent?key=" + encodeURIComponent(apiCfg.key.trim());
-    fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: parts }],
-        generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
-      })
-    })
-    .then(function(r) {
-      return r.json().then(function(j) {
-        if (!r.ok) {
-          var msg = (j && j.error && j.error.message) ? j.error.message : ("HTTP " + r.status);
-          throw new Error(msg);
-        }
-        return j;
-      });
-    })
-    .then(function(j) {
-      var cand = j && j.candidates && j.candidates[0];
-      var text = cand && cand.content && cand.content.parts && cand.content.parts.map(function(p) { return p.text || ""; }).join("\n");
-      if (!text) throw new Error("AI 沒有回傳辨識內容，請確認圖片清晰度後重試");
-      var parsed = extractJsonFromText(text);
-      currentScore = normalizeScore(parsed);
-      prefs.transpose = 0;
-      selectedEv = null;
-      overlayState.customPages = [];
-      overlayState.pages = [];
-      overlayState.offsets = {};
-      document.getElementById("noteEditor").classList.add("hidden");
-      renderSheet();
-      setStatus("aiStatus", "✅ 轉換完成！共辨識 " + currentScore.measures.length + " 小節雙手簡譜。可先按「▶ 雙手試聽」檢查，有個別音想微調直接點音符即可修改！", "ok");
-      document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
-    })
-    .catch(function(err) {
-      setStatus("aiStatus", "辨識失敗：" + (err && err.message ? err.message : "連線異常，請檢查 API Key 或圖片大小"), "err");
-    })
-    .finally(function() {
-      btn.disabled = !uploadedFiles.length;
-    });
-  }
-
-  // ===== Pure-Frontend MusicXML (.xml / .musicxml / .mxl) Parser =====
-  async function extractMxlToXmlString(arrayBuf) {
-    // Minimal ZIP central-directory / local-header reader using native DecompressionStream('deflate-raw')
-    var bytes = new Uint8Array(arrayBuf);
-    var dv = new DataView(arrayBuf);
-    var files = {};
-    var pos = 0;
-    while (pos + 30 < bytes.length) {
-      if (dv.getUint32(pos, true) !== 0x04034b50) break;
-      var method = dv.getUint16(pos + 8, true);
-      var compSize = dv.getUint32(pos + 18, true);
-      var nameLen = dv.getUint16(pos + 26, true);
-      var extraLen = dv.getUint16(pos + 28, true);
-      var name = new TextDecoder("utf-8").decode(bytes.subarray(pos + 30, pos + 30 + nameLen));
-      var dataStart = pos + 30 + nameLen + extraLen;
-      if (compSize === 0 && (dv.getUint16(pos + 6, true) & 0x08)) {
-        // Fallback: scan for next local header or central directory
-        var nextPos = dataStart;
-        while (nextPos + 4 < bytes.length) {
-          var sig = dv.getUint32(nextPos, true);
-          if (sig === 0x04034b50 || sig === 0x02014b50 || sig === 0x08074b50) break;
-          nextPos++;
-        }
-        compSize = nextPos - dataStart;
-      }
-      var compData = bytes.subarray(dataStart, dataStart + compSize);
-      var rawBytes = null;
-      if (method === 0) {
-        rawBytes = compData;
-      } else if (method === 8 && typeof DecompressionStream === "function") {
-        var ds = new DecompressionStream("deflate-raw");
-        var w = ds.writable.getWriter();
-        w.write(compData);
-        w.close();
-        var resBuf = await new Response(ds.readable).arrayBuffer();
-        rawBytes = new Uint8Array(resBuf);
-      }
-      if (rawBytes) files[name] = new TextDecoder("utf-8").decode(rawBytes);
-      pos = dataStart + compSize;
-      if (pos + 4 <= bytes.length && dv.getUint32(pos, true) === 0x08074b50) pos += 16;
-    }
-    var xmlKey = Object.keys(files).find(function(k) { return /\.xml$|\.musicxml$/i.test(k) && k.indexOf("META-INF") < 0; });
-    if (!xmlKey) throw new Error("無法從 .mxl 壓縮檔找到 MusicXML 樂譜檔");
-    return files[xmlKey];
-  }
-
-  function parseMusicXML(xmlText, fallbackTitle) {
-    var parser = new DOMParser();
-    var doc = parser.parseFromString(xmlText, "application/xml");
-    if (doc.querySelector("parsererror")) throw new Error("MusicXML 格式解析失敗");
-
-    var title = (doc.querySelector("work-title") && doc.querySelector("work-title").textContent.trim()) ||
-                (doc.querySelector("movement-title") && doc.querySelector("movement-title").textContent.trim()) ||
-                fallbackTitle || "匯入樂譜";
-    var composer = doc.querySelector('creator[type="composer"]');
-    var subtitle = composer ? composer.textContent.trim() : "";
-
-    var fifthsEl = doc.querySelector("key > fifths");
-    var fifths = fifthsEl ? String(parseInt(fifthsEl.textContent, 10) || 0) : "0";
-    var keyName = FIFTHS_TO_KEY[fifths] || "C";
-
-    var beatsEl = doc.querySelector("time > beats");
-    var beatTypeEl = doc.querySelector("time > beat-type");
-    var timeSig = (beatsEl && beatTypeEl) ? (beatsEl.textContent.trim() + "/" + beatTypeEl.textContent.trim()) : "4/4";
-
-    var soundEl = doc.querySelector("sound[tempo]");
-    var bpm = soundEl ? Math.round(Number(soundEl.getAttribute("tempo")) || 88) : 88;
-
-    var parts = Array.prototype.slice.call(doc.querySelectorAll("part"));
-    if (!parts.length) throw new Error("樂譜中找不到任何聲部");
-
-    // Detect if Part 1 has 2 staves (Grand Staff) or if there are 2 separate parts (RH + LH)
-    var p1Measures = Array.prototype.slice.call(parts[0].querySelectorAll(":scope > measure"));
-    var hasMultiStaff = !!parts[0].querySelector("staves") && Number(parts[0].querySelector("staves").textContent) >= 2;
-    var useTwoParts = !hasMultiStaff && parts.length >= 2;
-
-    var stepMap = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
-    var divisions = 1;
-
-    function extractMeasureVoices(measureEl, targetStaff) {
-      var divEl = measureEl.querySelector("attributes > divisions");
-      if (divEl && Number(divEl.textContent) > 0) divisions = Number(divEl.textContent);
-
-      var events = [];
-      var cursor = 0;
-      var lastStart = 0;
-      var children = Array.prototype.slice.call(measureEl.children);
-      children.forEach(function(node) {
-        var tag = node.tagName.toLowerCase();
-        if (tag === "backup") {
-          var durB = Number((node.querySelector("duration") || {}).textContent || 0);
-          cursor = Math.max(0, cursor - durB);
-          return;
-        }
-        if (tag === "forward") {
-          var durF = Number((node.querySelector("duration") || {}).textContent || 0);
-          cursor += durF;
-          return;
-        }
-        if (tag !== "note") return;
-        if (node.querySelector("grace")) return;
-        var staffNum = Number((node.querySelector("staff") || {}).textContent || 1);
-        var isChord = !!node.querySelector("chord");
-        var dur = Number((node.querySelector("duration") || {}).textContent || 0);
-        var startTick = isChord ? lastStart : cursor;
-        if (!isChord) {
-          lastStart = cursor;
-          cursor += dur;
-        }
-        if (targetStaff != null && staffNum !== targetStaff) return;
-
-        var isRest = !!node.querySelector("rest");
-        var midi = null;
-        if (!isRest) {
-          var pEl = node.querySelector("pitch");
-          if (pEl) {
-            var st = (pEl.querySelector("step") || {}).textContent || "C";
-            var alt = Number((pEl.querySelector("alter") || {}).textContent || 0);
-            var oct = Number((pEl.querySelector("octave") || {}).textContent || 4);
-            midi = (oct + 1) * 12 + (stepMap[st.toUpperCase()] || 0) + alt;
-          }
-        }
-        var tieStop = !!node.querySelector('tie[type="stop"]');
-        events.push({ start: startTick, dur: dur, midi: midi, tie: tieStop });
-      });
-
-      // Group by start tick into sequential events
-      var byStart = {};
-      events.forEach(function(ev) {
-        if (!byStart[ev.start]) byStart[ev.start] = { start: ev.start, dur: ev.dur, m: [], tie: ev.tie };
-        if (ev.midi != null) byStart[ev.start].m.push(ev.midi);
-        if (ev.dur > 0 && (!byStart[ev.start].dur || ev.dur < byStart[ev.start].dur)) byStart[ev.start].dur = ev.dur;
-      });
-      var sorted = Object.keys(byStart).map(Number).sort(function(a, b) { return a - b; }).map(function(k) {
-        var g = byStart[k];
-        var beats = Math.max(0.25, Math.round((g.dur / divisions) * 4) / 4);
-        return normalizeEvent({ m: g.m, b: beats, tie: g.tie && g.m.length > 0 });
-      });
-      return sorted;
-    }
-
-    var tsInfo = parseTimeSig(timeSig);
-    var outMeasures = [];
-    for (var i = 0; i < p1Measures.length; i++) {
-      var rh, lh;
-      if (hasMultiStaff) {
-        rh = extractMeasureVoices(p1Measures[i], 1);
-        lh = extractMeasureVoices(p1Measures[i], 2);
-      } else if (useTwoParts) {
-        var p2m = parts[1].querySelectorAll(":scope > measure")[i];
-        rh = extractMeasureVoices(p1Measures[i], null);
-        lh = p2m ? extractMeasureVoices(p2m, null) : [{ m: [], b: tsInfo.beats }];
-      } else {
-        // Single staff -> split by middle C (60)
-        var all = extractMeasureVoices(p1Measures[i], null);
-        rh = all.map(function(e) { return { m: e.m.filter(function(x) { return x >= 60; }), b: e.b, tie: e.tie }; });
-        lh = all.map(function(e) { return { m: e.m.filter(function(x) { return x < 60; }), b: e.b, tie: e.tie }; });
-      }
-      outMeasures.push({
-        num: i + 1,
-        rh: rh.length ? rh : [{ m: [], b: tsInfo.beats }],
-        lh: lh.length ? lh : [{ m: [], b: tsInfo.beats }]
-      });
-    }
-
-    return normalizeScore({ title: title, subtitle: subtitle, key: keyName, timeSig: timeSig, bpm: bpm, measures: outMeasures });
-  }
-
-  // ===== Pure-Frontend Standard MIDI (.mid) Parser =====
-  function parseMidiFile(arrayBuf, fallbackTitle) {
-    var dv = new DataView(arrayBuf);
-    var pos = 0;
-    function readStr(n) {
-      var s = "";
-      for (var i = 0; i < n; i++) s += String.fromCharCode(dv.getUint8(pos++));
-      return s;
-    }
-    function readVLQ() {
-      var val = 0, b = 0;
-      do { b = dv.getUint8(pos++); val = (val << 7) | (b & 0x7f); } while (b & 0x80);
-      return val;
-    }
-    if (readStr(4) !== "MThd") throw new Error("不是有效的 MIDI 檔案");
-    var hdrLen = dv.getUint32(pos); pos += 4;
-    var format = dv.getUint16(pos); pos += 2;
-    var numTracks = dv.getUint16(pos); pos += 2;
-    var tpq = dv.getUint16(pos); pos += 2;
-    if (hdrLen > 6) pos += (hdrLen - 6);
-
-    var bpm = 90, tsNum = 4, tsDen = 4, keyName = "C";
-    var tracksNotes = [];
-
-    for (var t = 0; t < numTracks; t++) {
-      if (pos + 8 > dv.byteLength) break;
-      if (readStr(4) !== "MTrk") break;
-      var trkLen = dv.getUint32(pos); pos += 4;
-      var trkEnd = pos + trkLen;
-      var tick = 0, runningStatus = 0;
-      var active = {}, notes = [];
-
-      while (pos < trkEnd) {
-        tick += readVLQ();
-        var st = dv.getUint8(pos);
-        if (st & 0x80) { runningStatus = st; pos++; } else { st = runningStatus; }
-
-        if (st === 0xff) {
-          var metaType = dv.getUint8(pos++);
-          var mLen = readVLQ();
-          if (metaType === 0x51 && mLen === 3) {
-            var us = (dv.getUint8(pos) << 16) | (dv.getUint8(pos + 1) << 8) | dv.getUint8(pos + 2);
-            if (us > 0) bpm = Math.round(60000000 / us);
-          } else if (metaType === 0x58 && mLen >= 2) {
-            tsNum = dv.getUint8(pos);
-            tsDen = Math.pow(2, dv.getUint8(pos + 1));
-          } else if (metaType === 0x59 && mLen >= 1) {
-            var sf = dv.getInt8(pos);
-            keyName = FIFTHS_TO_KEY[String(sf)] || "C";
-          }
-          pos += mLen;
-        } else if (st === 0xf0 || st === 0xf7) {
-          var sLen = readVLQ(); pos += sLen;
-        } else {
-          var cmd = st & 0xf0;
-          if (cmd === 0x90 || cmd === 0x80) {
-            var note = dv.getUint8(pos++);
-            var vel = dv.getUint8(pos++);
-            if (cmd === 0x90 && vel > 0) {
-              active[note] = tick;
-            } else if (active[note] != null) {
-              notes.push({ start: active[note], dur: Math.max(tpq / 4, tick - active[note]), midi: note });
-              delete active[note];
-            }
-          } else if (cmd === 0xc0 || cmd === 0xd0) {
-            pos += 1;
-          } else {
-            pos += 2;
-          }
-        }
-      }
-      pos = trkEnd;
-      if (notes.length) tracksNotes.push(notes);
-    }
-
-    if (!tracksNotes.length) throw new Error("MIDI 檔案中沒有偵測到音符");
-
-    var rhNotes = [], lhNotes = [];
-    if (tracksNotes.length >= 2) {
-      // Pick top 2 note-rich tracks; higher avg pitch = RH, lower = LH
-      tracksNotes.sort(function(a, b) { return b.length - a.length; });
-      var t0 = tracksNotes[0], t1 = tracksNotes[1];
-      var avg0 = t0.reduce(function(s, n) { return s + n.midi; }, 0) / t0.length;
-      var avg1 = t1.reduce(function(s, n) { return s + n.midi; }, 0) / t1.length;
-      if (avg0 >= avg1) { rhNotes = t0; lhNotes = t1; } else { rhNotes = t1; lhNotes = t0; }
-    } else {
-      tracksNotes[0].forEach(function(n) {
-        if (n.midi >= 60) rhNotes.push(n); else lhNotes.push(n);
-      });
-    }
-
-    var beatsPerMeasure = tsNum * (4 / tsDen);
-    var ticksPerMeasure = tpq * beatsPerMeasure;
-    var maxTick = 0;
-    rhNotes.concat(lhNotes).forEach(function(n) { if (n.start + n.dur > maxTick) maxTick = n.start + n.dur; });
-    var totalMeasures = Math.min(120, Math.max(1, Math.ceil(maxTick / ticksPerMeasure)));
-
-    function quantizeHandMeasure(notes, mStartTick) {
-      var mEndTick = mStartTick + ticksPerMeasure;
-      var inM = notes.filter(function(n) { return n.start >= mStartTick - tpq * 0.1 && n.start < mEndTick - tpq * 0.1; });
-      if (!inM.length) return [{ m: [], b: beatsPerMeasure }];
-      var grid = {};
-      inM.forEach(function(n) {
-        var relBeat = Math.max(0, Math.round(((n.start - mStartTick) / tpq) * 4) / 4);
-        if (relBeat >= beatsPerMeasure) return;
-        if (!grid[relBeat]) grid[relBeat] = [];
-        grid[relBeat].push(n);
-      });
-      var positions = Object.keys(grid).map(Number).sort(function(a, b) { return a - b; });
-      var out = [];
-      var cur = 0;
-      positions.forEach(function(p, idx) {
-        if (p - cur >= 0.25) out.push({ m: [], b: Math.round((p - cur) * 4) / 4 });
-        var nextPos = idx + 1 < positions.length ? positions[idx + 1] : beatsPerMeasure;
-        var maxDur = Math.max(0.25, Math.round((nextPos - p) * 4) / 4);
-        var mids = grid[p].map(function(x) { return x.midi; });
-        out.push(normalizeEvent({ m: mids, b: maxDur }));
-        cur = p + maxDur;
-      });
-      if (beatsPerMeasure - cur >= 0.25) out.push({ m: [], b: Math.round((beatsPerMeasure - cur) * 4) / 4 });
-      return out.length ? out : [{ m: [], b: beatsPerMeasure }];
-    }
-
-    var measures = [];
-    for (var mi = 0; mi < totalMeasures; mi++) {
-      var stTick = mi * ticksPerMeasure;
-      measures.push({
-        num: mi + 1,
-        rh: quantizeHandMeasure(rhNotes, stTick),
-        lh: quantizeHandMeasure(lhNotes, stTick)
-      });
-    }
-    return normalizeScore({
-      title: fallbackTitle || "MIDI 匯入樂譜",
-      subtitle: "由 MIDI 自動轉換雙手簡譜",
-      key: keyName,
-      timeSig: tsNum + "/" + tsDen,
-      bpm: bpm,
-      measures: measures
-    });
-  }
-
-  function handleScoreFile(file) {
-    if (!file) return;
-    var name = file.name || "匯入樂譜";
-    var baseTitle = name.replace(/\.[^.]+$/, "");
-    setStatus("fileStatus", "正在解析「" + name + "」…", "");
-
-    var reader = new FileReader();
-    if (/\.mid$|\.midi$/i.test(name)) {
-      reader.onload = function() {
-        try {
-          currentScore = parseMidiFile(reader.result, baseTitle);
-          prefs.transpose = 0;
-          selectedEv = null;
-          renderSheet();
-          setStatus("fileStatus", "✅ 已精準轉成雙手簡譜（共 " + currentScore.measures.length + " 小節）！", "ok");
-          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
-        } catch (err) {
-          setStatus("fileStatus", "MIDI 解析失敗：" + err.message, "err");
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    } else if (/\.mxl$/i.test(name)) {
-      reader.onload = function() {
-        extractMxlToXmlString(reader.result).then(function(xmlStr) {
-          currentScore = parseMusicXML(xmlStr, baseTitle);
-          prefs.transpose = 0;
-          selectedEv = null;
-          renderSheet();
-          setStatus("fileStatus", "✅ 已從 .mxl 精準轉成雙手簡譜（共 " + currentScore.measures.length + " 小節）！", "ok");
-          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
-        }).catch(function(err) {
-          setStatus("fileStatus", ".mxl 解析失敗：" + err.message, "err");
-        });
-      };
-      reader.readAsArrayBuffer(file);
-    } else {
-      reader.onload = function() {
-        try {
-          currentScore = parseMusicXML(String(reader.result || ""), baseTitle);
-          prefs.transpose = 0;
-          selectedEv = null;
-          renderSheet();
-          setStatus("fileStatus", "✅ 已從 MusicXML 精準轉成雙手簡譜（共 " + currentScore.measures.length + " 小節）！", "ok");
-          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
-        } catch (err) {
-          setStatus("fileStatus", "MusicXML 解析失敗：" + err.message, "err");
-        }
-      };
-      reader.readAsText(file, "utf-8");
-    }
-  }
-
-  // ===== Library & Demo UI =====
-  function renderDemos() {
-    var g = document.getElementById("demoGrid");
-    g.innerHTML = DEMOS.map(function(d, idx) {
-      return '<button type="button" class="demo-card" data-demo="' + idx + '">' +
-        '<b>🎹 ' + esc(d.title) + '</b>' +
-        '<span>1=' + esc(d.key) + '・' + esc(d.timeSig) + '・' + d.measures.length + ' 小節</span>' +
-      '</button>';
-    }).join("");
-  }
-
+  // ===== Library & Theme =====
   function renderLibrary() {
     var box = document.getElementById("libList");
-    if (!library.length) {
-      box.classList.add("hidden");
-      box.innerHTML = "";
-      return;
-    }
+    if (!library.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
     box.classList.remove("hidden");
-    box.innerHTML = '<span class="ctrl-lbl" style="align-self:center">📚 我的譜庫：</span>' + library.map(function(sc, idx) {
-      var isOn = sc.id === currentScore.id;
-      return '<div class="lib-item' + (isOn ? ' on' : '') + '" data-lib-load="' + idx + '">' +
-        '<span>' + esc(sc.title) + ' (' + sc.measures.length + '小節)</span>' +
-        '<button type="button" class="lib-del" data-lib-del="' + idx + '" title="刪除">✕</button>' +
-      '</div>';
+    box.innerHTML = '<span class="ctrl-lbl" style="align-self:center">⭐ 我的收藏：</span>' + library.map(function(sc, idx) {
+      return '<div class="lib-item' + (sc.id === currentScore.id ? ' on' : '') + '" data-lib-load="' + idx + '"><span>' + esc(sc.title) + '</span><button type="button" class="lib-del" data-lib-del="' + idx + '" title="移除">✕</button></div>';
     }).join("");
   }
-
   function applyTheme() {
-    var isDark = prefs.theme === "dark";
-    document.body.classList.toggle("dark", isDark);
-    document.getElementById("btnTheme").textContent = isDark ? "☀️ 淺色" : "🌙 深色";
+    var dark = prefs.theme === "dark";
+    document.body.classList.toggle("dark", dark);
+    document.getElementById("btnTheme").textContent = dark ? "☀️ 淺色" : "🌙 深色";
   }
 
-  function copyPromptWithFeedback(statusId) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(AI_PROMPT_TEXT).then(function() {
-        setStatus(statusId, "✅ 已複製「免 API Key 轉譜指令」！直接貼給任何 AI 並附上五線譜圖片，再把回傳的 JSON 貼到「✏️ 範例／貼上簡譜」即可。", "ok");
-      }).catch(function() {
-        fallbackCopy(statusId);
-      });
-    } else {
-      fallbackCopy(statusId);
-    }
-  }
-  function fallbackCopy(statusId) {
-    var ta = document.createElement("textarea");
-    ta.value = AI_PROMPT_TEXT;
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); } catch (e) {}
-    ta.remove();
-    setStatus(statusId, "✅ 已複製「免 API Key 轉譜指令」！", "ok");
-  }
-
-  // ===== Event Bindings =====
-  document.getElementById("btnTheme").addEventListener("click", function() {
-    prefs.theme = prefs.theme === "dark" ? "light" : "dark";
-    savePrefs(); applyTheme();
-  });
-  document.getElementById("btnPrint").addEventListener("click", function() {
-    stopPlayback();
-    window.print();
-  });
-
+  // ===== Events =====
+  document.getElementById("btnTheme").addEventListener("click", function() { prefs.theme = prefs.theme === "dark" ? "light" : "dark"; savePrefs(); applyTheme(); });
+  document.getElementById("btnPrint").addEventListener("click", function() { stopPlayback(); window.print(); });
   document.getElementById("inputNav").addEventListener("click", function(e) {
-    var btn = e.target.closest("[data-tab]");
-    if (!btn) return;
+    var btn = e.target.closest("[data-tab]"); if (!btn) return;
     var tab = btn.getAttribute("data-tab");
     document.querySelectorAll("#inputNav .nav-tab").forEach(function(b) {
       var on = b.getAttribute("data-tab") === tab;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
     });
-    document.getElementById("paneImage").classList.toggle("hidden", tab !== "image");
+    document.getElementById("paneDb").classList.toggle("hidden", tab !== "db");
     document.getElementById("paneFile").classList.toggle("hidden", tab !== "file");
-    document.getElementById("paneEdit").classList.toggle("hidden", tab !== "edit");
   });
 
-  // API Key settings
-  document.getElementById("apiKeyInput").value = apiCfg.key;
-  document.getElementById("apiModelSelect").value = apiCfg.model;
-  document.getElementById("btnToggleApi").addEventListener("click", function() {
-    document.getElementById("apiBox").classList.toggle("hidden");
-  });
-  document.getElementById("btnSaveApi").addEventListener("click", function() {
-    apiCfg.key = document.getElementById("apiKeyInput").value.trim();
-    apiCfg.model = document.getElementById("apiModelSelect").value;
-    saveApiCfg();
-    document.getElementById("apiBox").classList.add("hidden");
-    setStatus("aiStatus", apiCfg.key ? "✅ API Key 已儲存在本機瀏覽器（模型：" + apiCfg.model + "）" : "已清除 API Key", "ok");
-  });
-  document.getElementById("btnCopyPrompt").addEventListener("click", function() { copyPromptWithFeedback("aiStatus"); });
-  document.getElementById("btnCopyPrompt2").addEventListener("click", function() { copyPromptWithFeedback("editStatus"); });
-
-  // Upload dropzone & paste
-  var imgIn = document.getElementById("imgFileInput");
-  var camIn = document.getElementById("camFileInput");
-  var imgDz = document.getElementById("imgDropzone");
-  document.getElementById("btnPickFiles").addEventListener("click", function(e) { e.stopPropagation(); imgIn.value = ""; imgIn.click(); });
-  document.getElementById("btnTakePhoto").addEventListener("click", function(e) { e.stopPropagation(); camIn.value = ""; camIn.click(); });
-  imgDz.addEventListener("click", function() { imgIn.value = ""; imgIn.click(); });
-  imgDz.addEventListener("dragover", function(e) { e.preventDefault(); imgDz.classList.add("dragover"); });
-  imgDz.addEventListener("dragleave", function() { imgDz.classList.remove("dragover"); });
-  imgDz.addEventListener("drop", function(e) { e.preventDefault(); imgDz.classList.remove("dragover"); handleUploadFiles(e.dataTransfer.files); });
-  imgIn.addEventListener("change", function() { handleUploadFiles(imgIn.files); });
-  camIn.addEventListener("change", function() { handleUploadFiles(camIn.files); });
-  window.addEventListener("paste", function(e) {
-    var items = e.clipboardData && e.clipboardData.items;
-    if (!items) return;
-    var imgs = [];
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].type && items[i].type.indexOf("image/") === 0) {
-        var f = items[i].getAsFile();
-        if (f) imgs.push(f);
-      }
+  document.getElementById("dbSearchInput").addEventListener("input", function() {
+    if (this.value.trim()) {
+      document.querySelectorAll("#filterPills .fpill").forEach(function(b) { b.classList.remove("on"); });
     }
-    if (imgs.length) {
-      handleUploadFiles(imgs);
-      setStatus("aiStatus", "已從剪貼簿貼上 " + imgs.length + " 張樂譜截圖，按「✨ 開始 AI 辨識成雙手簡譜」即可轉換！", "ok");
-    }
+    renderSongGrid();
   });
-  document.getElementById("uploadFileList").addEventListener("click", function(e) {
-    var del = e.target.closest("[data-fdel]");
-    if (!del) return;
-    uploadedFiles.splice(Number(del.getAttribute("data-fdel")), 1);
-    renderUploadList();
+  document.getElementById("btnClearSearch").addEventListener("click", function() {
+    document.getElementById("dbSearchInput").value = "";
+    activeFilter = "__AP__";
+    document.querySelectorAll("#filterPills .fpill").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-q") === "__AP__"); });
+    renderSongGrid();
   });
-  document.getElementById("btnClearFiles").addEventListener("click", function() {
-    uploadedFiles = []; renderUploadList(); setStatus("aiStatus", "", "");
+  document.getElementById("filterPills").addEventListener("click", function(e) {
+    var b = e.target.closest("[data-q]"); if (!b) return;
+    document.getElementById("dbSearchInput").value = "";
+    activeFilter = b.getAttribute("data-q");
+    document.querySelectorAll("#filterPills .fpill").forEach(function(x) { x.classList.toggle("on", x === b); });
+    renderSongGrid();
   });
-  document.getElementById("btnRunAi").addEventListener("click", runAiRecognition);
+  document.getElementById("songGrid").addEventListener("click", function(e) {
+    var btn = e.target.closest("[data-sid]"); if (!btn) return;
+    selectCatalogSong(btn.getAttribute("data-sid"), true);
+  });
 
-  // MusicXML / MIDI dropzone
-  var scIn = document.getElementById("scoreFileInput");
-  var scDz = document.getElementById("scoreDropzone");
+  // Local MusicXML / MIDI file upload
+  var scIn = document.getElementById("scoreFileInput"), scDz = document.getElementById("scoreDropzone");
+  function handleLocalFile(file) {
+    if (!file) return;
+    var name = file.name || "匯入樂譜", baseTitle = name.replace(/\.[^.]+$/, "");
+    setStatus("fileStatus", "正在解析「" + name + "」…", "");
+    var r = new FileReader();
+    if (/\.mid$|\.midi$/i.test(name)) {
+      r.onload = function() {
+        try {
+          currentScore = convertGenericMidi(r.result, baseTitle, "由本機 MIDI 轉換雙手簡譜（自動標記和弦）");
+          prefs.transpose = 0; selectedEv = null; renderSheet();
+          setStatus("fileStatus", "✅ 轉換成功！共 " + currentScore.measures.length + " 小節。", "ok");
+          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) { setStatus("fileStatus", "MIDI 解析失敗：" + err.message, "err"); }
+      };
+      r.readAsArrayBuffer(file);
+    } else if (/\.mxl$/i.test(name)) {
+      r.onload = function() {
+        extractMxlToXmlString(r.result).then(function(xml) {
+          currentScore = parseMusicXML(xml, baseTitle);
+          prefs.transpose = 0; selectedEv = null; renderSheet();
+          setStatus("fileStatus", "✅ 轉換成功！共 " + currentScore.measures.length + " 小節。", "ok");
+          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+        }).catch(function(err) { setStatus("fileStatus", ".mxl 解析失敗：" + err.message, "err"); });
+      };
+      r.readAsArrayBuffer(file);
+    } else {
+      r.onload = function() {
+        try {
+          currentScore = parseMusicXML(String(r.result || ""), baseTitle);
+          prefs.transpose = 0; selectedEv = null; renderSheet();
+          setStatus("fileStatus", "✅ 轉換成功！共 " + currentScore.measures.length + " 小節。", "ok");
+          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) { setStatus("fileStatus", "MusicXML 解析失敗：" + err.message, "err"); }
+      };
+      r.readAsText(file, "utf-8");
+    }
+  }
   document.getElementById("btnPickScore").addEventListener("click", function(e) { e.stopPropagation(); scIn.value = ""; scIn.click(); });
   scDz.addEventListener("click", function() { scIn.value = ""; scIn.click(); });
   scDz.addEventListener("dragover", function(e) { e.preventDefault(); scDz.classList.add("dragover"); });
   scDz.addEventListener("dragleave", function() { scDz.classList.remove("dragover"); });
-  scDz.addEventListener("drop", function(e) { e.preventDefault(); scDz.classList.remove("dragover"); if (e.dataTransfer.files[0]) handleScoreFile(e.dataTransfer.files[0]); });
-  scIn.addEventListener("change", function() { if (scIn.files[0]) handleScoreFile(scIn.files[0]); });
+  scDz.addEventListener("drop", function(e) { e.preventDefault(); scDz.classList.remove("dragover"); if (e.dataTransfer.files[0]) handleLocalFile(e.dataTransfer.files[0]); });
+  scIn.addEventListener("change", function() { if (scIn.files[0]) handleLocalFile(scIn.files[0]); });
 
-  // Demos & paste JSON
-  document.getElementById("demoGrid").addEventListener("click", function(e) {
-    var card = e.target.closest("[data-demo]");
-    if (!card) return;
-    stopPlayback();
-    currentScore = deepClone(DEMOS[Number(card.getAttribute("data-demo"))]);
-    prefs.transpose = 0;
-    selectedEv = null;
-    overlayState.customPages = [];
-    overlayState.pages = [];
-    overlayState.offsets = {};
-    document.getElementById("noteEditor").classList.add("hidden");
-    renderSheet(); renderLibrary();
-    setStatus("editStatus", "✅ 已載入示範曲《" + currentScore.title + "》", "ok");
-    document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  document.getElementById("btnApplyPaste").addEventListener("click", function() {
-    var raw = document.getElementById("pasteScoreInput").value;
-    if (!raw.trim()) { setStatus("editStatus", "請先貼上 JSON 樂譜資料。", "err"); return; }
-    try {
-      var parsed = extractJsonFromText(raw);
-      currentScore = normalizeScore(parsed);
-      prefs.transpose = 0;
-      selectedEv = null;
-      renderSheet(); renderLibrary();
-      setStatus("editStatus", "✅ 套用成功！共 " + currentScore.measures.length + " 小節雙手簡譜。", "ok");
-      document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (err) {
-      setStatus("editStatus", "JSON 格式不正確：" + err.message, "err");
-    }
-  });
-  document.getElementById("btnLoadCurrentJson").addEventListener("click", function() {
-    document.getElementById("pasteScoreInput").value = JSON.stringify(currentScore, null, 2);
-    setStatus("editStatus", "已載入目前曲譜原始碼，修改後按「套用並產生雙手簡譜」即可更新。", "");
-  });
-  document.getElementById("btnNewBlank").addEventListener("click", function() {
-    stopPlayback();
-    currentScore = normalizeScore({
-      title: "空白雙手譜",
-      subtitle: "點任一音符開始編輯",
-      key: "C", timeSig: "4/4", bpm: 88,
-      measures: [1,2,3,4].map(function(n) {
-        return { num:n, rh:[{m:[60],b:1},{m:[62],b:1},{m:[64],b:1},{m:[65],b:1}], lh:[{m:[48,55],b:2},{m:[48,55],b:2}] };
-      })
-    });
-    prefs.transpose = 0; selectedEv = null;
-    renderSheet(); renderLibrary();
-  });
-
-  // Control buttons
-  document.getElementById("scoreTitleInput").addEventListener("input", function(e) {
-    currentScore.title = e.target.value;
-    document.getElementById("sheetTitle").textContent = currentScore.title || "未命名樂譜";
-    saveCur();
-  });
-  document.querySelectorAll("[data-acc-mode]").forEach(function(b) {
-    b.addEventListener("click", function() {
-      prefs.noAccidental = b.getAttribute("data-acc-mode") === "natural";
-      savePrefs(); renderSheet();
-      if (selectedEv) refreshEditorUI();
-    });
-  });
-  document.querySelectorAll("[data-solfege]").forEach(function(b) {
-    b.addEventListener("click", function() { prefs.solfege = b.getAttribute("data-solfege"); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
-  });
-  document.querySelectorAll("[data-handview]").forEach(function(b) {
-    b.addEventListener("click", function() { prefs.handView = b.getAttribute("data-handview"); savePrefs(); renderSheet(); });
-  });
-  document.querySelectorAll("[data-mpr]").forEach(function(b) {
-    b.addEventListener("click", function() { prefs.mpr = Number(b.getAttribute("data-mpr")); savePrefs(); renderSheet(); });
-  });
-  document.querySelectorAll("[data-nsize]").forEach(function(b) {
-    b.addEventListener("click", function() { prefs.noteSize = Number(b.getAttribute("data-nsize")); savePrefs(); renderSheet(); });
-  });
+  // Controls
+  document.getElementById("scoreTitleInput").addEventListener("input", function(e) { currentScore.title = e.target.value; document.getElementById("sheetTitle").textContent = currentScore.title || "未命名樂譜"; });
+  document.querySelectorAll("[data-acc-mode]").forEach(function(b) { b.addEventListener("click", function() { prefs.noAccidental = b.getAttribute("data-acc-mode") === "natural"; savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); }); });
+  document.querySelectorAll("[data-solfege]").forEach(function(b) { b.addEventListener("click", function() { prefs.solfege = b.getAttribute("data-solfege"); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); }); });
+  document.querySelectorAll("[data-handview]").forEach(function(b) { b.addEventListener("click", function() { prefs.handView = b.getAttribute("data-handview"); savePrefs(); renderSheet(); }); });
+  document.querySelectorAll("[data-mpr]").forEach(function(b) { b.addEventListener("click", function() { prefs.mpr = Number(b.getAttribute("data-mpr")); savePrefs(); renderSheet(); }); });
+  document.querySelectorAll("[data-nsize]").forEach(function(b) { b.addEventListener("click", function() { prefs.noteSize = Number(b.getAttribute("data-nsize")); savePrefs(); renderSheet(); }); });
+  document.getElementById("btnToggleChords").addEventListener("click", function() { prefs.showChords = !prefs.showChords; savePrefs(); renderSheet(); });
   document.getElementById("btnTransDown").addEventListener("click", function() { prefs.transpose = Math.max(-11, prefs.transpose - 1); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
   document.getElementById("btnTransUp").addEventListener("click", function() { prefs.transpose = Math.min(11, prefs.transpose + 1); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
   document.getElementById("btnTransReset").addEventListener("click", function() { prefs.transpose = 0; savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
@@ -2148,62 +1795,39 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     currentScore.bpm = Number(e.target.value);
     document.getElementById("bpmLabel").textContent = currentScore.bpm;
     document.getElementById("sheetBpmText").textContent = "♩ = " + currentScore.bpm;
-    saveCur();
   });
   document.getElementById("btnMuteRh").addEventListener("click", function() { prefs.muteRh = !prefs.muteRh; savePrefs(); syncControlButtons(); });
   document.getElementById("btnMuteLh").addEventListener("click", function() { prefs.muteLh = !prefs.muteLh; savePrefs(); syncControlButtons(); });
   document.getElementById("btnMetro").addEventListener("click", function() { prefs.metro = !prefs.metro; savePrefs(); syncControlButtons(); });
 
-  document.getElementById("btnAddMeasure").addEventListener("click", function() {
-    var ts = parseTimeSig(currentScore.timeSig);
-    currentScore.measures.push({
-      num: currentScore.measures.length + 1,
-      rh: [{ m: [], b: ts.beats }],
-      lh: [{ m: [], b: ts.beats }]
-    });
-    renderSheet();
-  });
-
-  // Save to library & backup
+  // Library save & backup
   document.getElementById("btnSaveLib").addEventListener("click", function() {
     var copy = deepClone(currentScore);
-    if (!copy.id || copy.id.indexOf("demo-") === 0) copy.id = "sc-" + Date.now();
-    currentScore.id = copy.id;
     var idx = library.findIndex(function(x) { return x.id === copy.id; });
     if (idx >= 0) library[idx] = copy; else library.unshift(copy);
-    saveLib(); saveCur(); renderLibrary();
-    setStatus("aiStatus", "✅ 已將《" + copy.title + "》存進本機譜庫！", "ok");
+    saveLib(); renderLibrary();
+    setStatus("dbStatus", "⭐ 已收藏《" + copy.title + "》到本機！", "ok");
   });
   document.getElementById("libList").addEventListener("click", function(e) {
     var del = e.target.closest("[data-lib-del]");
-    if (del) {
-      e.stopPropagation();
-      var di = Number(del.getAttribute("data-lib-del"));
-      library.splice(di, 1);
-      saveLib(); renderLibrary();
-      return;
-    }
+    if (del) { e.stopPropagation(); library.splice(Number(del.getAttribute("data-lib-del")), 1); saveLib(); renderLibrary(); return; }
     var item = e.target.closest("[data-lib-load]");
     if (!item) return;
     stopPlayback();
     currentScore = deepClone(library[Number(item.getAttribute("data-lib-load"))]);
-    prefs.transpose = 0; selectedEv = null;
-    renderSheet(); renderLibrary();
+    prefs.transpose = 0; selectedEv = null; renderSheet(); renderLibrary();
   });
   document.getElementById("btnExportJson").addEventListener("click", function() {
-    var payload = { app: "轉譜", version: "v1.2", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.0", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url; a.download = "zhuanpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    var a = document.createElement("a"); a.href = url; a.download = "zhuanpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
   });
   var impIn = document.getElementById("importJsonInput");
   document.getElementById("btnImportJson").addEventListener("click", function() { impIn.value = ""; impIn.click(); });
   impIn.addEventListener("change", function() {
-    var f = impIn.files && impIn.files[0];
-    if (!f) return;
+    var f = impIn.files && impIn.files[0]; if (!f) return;
     var r = new FileReader();
     r.onload = function() {
       try {
@@ -2212,655 +1836,77 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         else if (d.measures) currentScore = normalizeScore(d);
         if (Array.isArray(d.library)) { library = d.library.map(normalizeScore); saveLib(); }
         renderSheet(); renderLibrary();
-        setStatus("aiStatus", "✅ 已還原備份曲譜！", "ok");
-      } catch (err) {
-        setStatus("aiStatus", "匯入失敗：請選擇轉譜匯出的 JSON 備份檔", "err");
-      }
+        setStatus("dbStatus", "✅ 已還原備份曲譜！", "ok");
+      } catch (err) { setStatus("dbStatus", "匯入失敗：請選擇轉譜備份檔", "err"); }
     };
     r.readAsText(f, "utf-8");
   });
 
-  // Sheet click interactions (edit note or play from measure)
+  // Sheet click & Editor
   document.getElementById("sheetBody").addEventListener("click", function(e) {
     var playBtn = e.target.closest("[data-play-from]");
-    if (playBtn) {
-      startPlayback(Number(playBtn.getAttribute("data-play-from")));
-      return;
-    }
+    if (playBtn) { startPlayback(Number(playBtn.getAttribute("data-play-from"))); return; }
     var evEl = e.target.closest(".jp-ev");
-    if (!evEl) return;
-    openEditor(Number(evEl.getAttribute("data-mi")), evEl.getAttribute("data-hand"), Number(evEl.getAttribute("data-ei")));
+    if (evEl) openEditor(Number(evEl.getAttribute("data-mi")), evEl.getAttribute("data-hand"), Number(evEl.getAttribute("data-ei")));
   });
-
-  // Note editor clicks
   document.getElementById("edClose").addEventListener("click", closeEditor);
   document.getElementById("edPreviewSound").addEventListener("click", function() {
-    var ev = getSelectedEvent();
-    if (!ev || !ev.m.length) return;
+    var ev = getSelectedEvent(); if (!ev || !ev.m.length) return;
     ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), Math.max(0.35, ev.b * 0.5), 0.18); });
   });
   document.getElementById("edChordBar").addEventListener("click", function(e) {
-    var b = e.target.closest("[data-ed-cidx]");
-    if (!b || !selectedEv) return;
-    selectedEv.chordIdx = Number(b.getAttribute("data-ed-cidx"));
-    refreshEditorUI();
+    var b = e.target.closest("[data-ed-cidx]"); if (!b || !selectedEv) return;
+    selectedEv.chordIdx = Number(b.getAttribute("data-ed-cidx")); refreshEditorUI();
   });
-  document.querySelectorAll("[data-ed-deg]").forEach(function(b) {
-    b.addEventListener("click", function() { updateSelectedNotePitch(Number(b.getAttribute("data-ed-deg")), null, null); });
-  });
-  document.querySelectorAll("[data-ed-acc]").forEach(function(b) {
-    b.addEventListener("click", function() { updateSelectedNotePitch(null, Number(b.getAttribute("data-ed-acc")), null); });
-  });
-  document.querySelectorAll("[data-ed-oct]").forEach(function(b) {
-    b.addEventListener("click", function() { updateSelectedNotePitch(null, null, Number(b.getAttribute("data-ed-oct"))); });
-  });
-  document.querySelectorAll("[data-ed-dur]").forEach(function(b) {
-    b.addEventListener("click", function() {
-      var ev = getSelectedEvent(); if (!ev) return;
-      ev.b = Number(b.getAttribute("data-ed-dur"));
-      renderSheet(); refreshEditorUI();
-    });
-  });
-  document.getElementById("edToggleTie").addEventListener("click", function() {
-    var ev = getSelectedEvent(); if (!ev) return;
-    ev.tie = !ev.tie;
-    renderSheet(); refreshEditorUI();
-  });
+  document.querySelectorAll("[data-ed-deg]").forEach(function(b) { b.addEventListener("click", function() { updateSelectedNotePitch(Number(b.getAttribute("data-ed-deg")), null, null); }); });
+  document.querySelectorAll("[data-ed-acc]").forEach(function(b) { b.addEventListener("click", function() { updateSelectedNotePitch(null, Number(b.getAttribute("data-ed-acc")), null); }); });
+  document.querySelectorAll("[data-ed-oct]").forEach(function(b) { b.addEventListener("click", function() { updateSelectedNotePitch(null, null, Number(b.getAttribute("data-ed-oct"))); }); });
+  document.querySelectorAll("[data-ed-dur]").forEach(function(b) { b.addEventListener("click", function() { var ev = getSelectedEvent(); if (!ev) return; ev.b = Number(b.getAttribute("data-ed-dur")); renderSheet(); refreshEditorUI(); }); });
   document.getElementById("edAddChordNote").addEventListener("click", function() {
     var ev = getSelectedEvent(); if (!ev) return;
-    var base = ev.m.length ? ev.m[ev.m.length - 1] + 4 : (selectedEv.hand === "rh" ? 60 : 48);
-    base = Math.min(108, base);
+    var base = Math.min(108, ev.m.length ? ev.m[ev.m.length - 1] + 4 : (selectedEv.hand === "rh" ? 60 : 48));
     if (ev.m.indexOf(base) < 0) ev.m.push(base);
     ev.m.sort(function(a, b) { return a - b; });
     selectedEv.chordIdx = ev.m.indexOf(base);
-    playPianoNote(base + prefs.transpose, 0.4, 0.18);
+    playPianoNote(getPlaybackMidi(base), 0.4, 0.18);
     renderSheet(); refreshEditorUI();
   });
   document.getElementById("edDelChordNote").addEventListener("click", function() {
     var ev = getSelectedEvent(); if (!ev || ev.m.length <= 1) return;
-    ev.m.splice(selectedEv.chordIdx, 1);
-    selectedEv.chordIdx = Math.max(0, selectedEv.chordIdx - 1);
-    renderSheet(); refreshEditorUI();
-  });
-  document.getElementById("edInsertBefore").addEventListener("click", function() {
-    if (!selectedEv) return;
-    var arr = currentScore.measures[selectedEv.mi][selectedEv.hand];
-    arr.splice(selectedEv.ei, 0, { m: [selectedEv.hand === "rh" ? 60 : 48], b: 1 });
-    renderSheet(); refreshEditorUI();
-  });
-  document.getElementById("edInsertAfter").addEventListener("click", function() {
-    if (!selectedEv) return;
-    var arr = currentScore.measures[selectedEv.mi][selectedEv.hand];
-    arr.splice(selectedEv.ei + 1, 0, { m: [selectedEv.hand === "rh" ? 60 : 48], b: 1 });
-    selectedEv.ei += 1;
+    ev.m.splice(selectedEv.chordIdx, 1); selectedEv.chordIdx = Math.max(0, selectedEv.chordIdx - 1);
     renderSheet(); refreshEditorUI();
   });
   document.getElementById("edDelEvent").addEventListener("click", function() {
     if (!selectedEv) return;
     var arr = currentScore.measures[selectedEv.mi][selectedEv.hand];
-    if (arr.length <= 1) { arr[0] = { m: [], b: parseTimeSig(currentScore.timeSig).beats }; }
+    if (arr.length <= 1) arr[0] = { m: [], b: parseTimeSig(currentScore.timeSig).beats };
     else { arr.splice(selectedEv.ei, 1); selectedEv.ei = Math.max(0, selectedEv.ei - 1); }
     renderSheet(); refreshEditorUI();
-  });
-  document.getElementById("edDelMeasure").addEventListener("click", function() {
-    if (!selectedEv || currentScore.measures.length <= 1) return;
-    currentScore.measures.splice(selectedEv.mi, 1);
-    currentScore.measures.forEach(function(m, idx) { m.num = idx + 1; });
-    closeEditor();
-  });
-
-  // ===== 原圖疊簡譜引擎（自動偵測五線譜 + 拖拉微調 + 高清 PNG 匯出） =====
-  var DEMO_TONGHUA_PAGES = [
-    {
-      name: "童話-第1頁",
-      src: "demo-tonghua-p1.jpg",
-      systems: [
-        { xStart: 0.255, xEnd: 0.935, rhY: 0.138, lhY: 0.252, slope: 0.015 },
-        { xStart: 0.130, xEnd: 0.935, rhY: 0.281, lhY: 0.393, slope: 0.015 },
-        { xStart: 0.120, xEnd: 0.935, rhY: 0.427, lhY: 0.541, slope: 0.015 },
-        { xStart: 0.110, xEnd: 0.935, rhY: 0.573, lhY: 0.691, slope: 0.016 },
-        { xStart: 0.105, xEnd: 0.935, rhY: 0.720, lhY: 0.848, slope: 0.016 }
-      ]
-    },
-    {
-      name: "童話-第2頁",
-      src: "demo-tonghua-p2.jpg",
-      systems: [
-        { xStart: 0.130, xEnd: 0.935, rhY: 0.095, lhY: 0.232, slope: 0.010 },
-        { xStart: 0.130, xEnd: 0.935, rhY: 0.248, lhY: 0.388, slope: 0.008 },
-        { xStart: 0.130, xEnd: 0.935, rhY: 0.402, lhY: 0.540, slope: 0.006 },
-        { xStart: 0.130, xEnd: 0.935, rhY: 0.554, lhY: 0.696, slope: 0.005 },
-        { xStart: 0.130, xEnd: 0.935, rhY: 0.712, lhY: 0.852, slope: 0.004 }
-      ]
-    }
-  ];
-
-  var overlayState = {
-    pages: [],       // [{ name, img, systems, hitBoxes, canvas }]
-    customPages: [], // user-chosen extra images [{ name, src }]
-    offsets: {}      // key "mi:hand:ei" -> { dx, dy } (normalized to image width/height)
-  };
-
-  function detectGrandSystemsFromImage(img) {
-    var sw = 540;
-    var sh = Math.max(200, Math.round(img.naturalHeight * (sw / img.naturalWidth)));
-    var c = document.createElement("canvas");
-    c.width = sw; c.height = sh;
-    var ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(img, 0, 0, sw, sh);
-    var data = ctx.getImageData(0, 0, sw, sh).data;
-
-    function scanStrip(x0Frac, x1Frac) {
-      var x0 = Math.floor(sw * x0Frac), x1 = Math.floor(sw * x1Frac);
-      var spanW = Math.max(1, x1 - x0);
-      var rows = new Float32Array(sh);
-      for (var y = 0; y < sh; y++) {
-        var dark = 0;
-        var rowOff = y * sw * 4;
-        for (var x = x0; x < x1; x++) {
-          var o = rowOff + x * 4;
-          var lum = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
-          if (lum < 208) dark++;
-        }
-        rows[y] = dark / spanW;
-      }
-      var lines = [];
-      var y2 = 2;
-      while (y2 < sh - 2) {
-        if (rows[y2] >= 0.42) {
-          var bestY = y2, bestV = rows[y2];
-          while (y2 < sh - 2 && rows[y2] >= 0.30) {
-            if (rows[y2] > bestV) { bestV = rows[y2]; bestY = y2; }
-            y2++;
-          }
-          lines.push(bestY);
-        }
-        y2++;
-      }
-      var staves = [];
-      var cur = [];
-      for (var i = 0; i < lines.length; i++) {
-        if (!cur.length || (lines[i] - cur[cur.length - 1]) <= Math.max(10, sh * 0.016)) {
-          cur.push(lines[i]);
-        } else {
-          var sp = cur[cur.length - 1] - cur[0];
-          if (cur.length >= 4 && sp >= sh * 0.012 && sp <= sh * 0.06) {
-            staves.push({ top: cur[0] / sh, bot: cur[cur.length - 1] / sh, mid: (cur[0] + cur[cur.length - 1]) / (2 * sh) });
-          }
-          cur = [lines[i]];
-        }
-      }
-      if (cur.length >= 4) {
-        var sp2 = cur[cur.length - 1] - cur[0];
-        if (sp2 >= sh * 0.012 && sp2 <= sh * 0.06) {
-          staves.push({ top: cur[0] / sh, bot: cur[cur.length - 1] / sh, mid: (cur[0] + cur[cur.length - 1]) / (2 * sh) });
-        }
-      }
-      return staves;
-    }
-
-    var sL = scanStrip(0.24, 0.38);
-    var sM = scanStrip(0.43, 0.57);
-    var sR = scanStrip(0.62, 0.76);
-    var merged = [];
-    sM.concat(sL).concat(sR).forEach(function(st) {
-      var found = merged.find(function(m) { return Math.abs(m.mid - st.mid) < 0.025; });
-      if (!found) merged.push({ top: st.top, bot: st.bot, mid: st.mid, count: 1 });
-      else {
-        found.top = (found.top * found.count + st.top) / (found.count + 1);
-        found.bot = (found.bot * found.count + st.bot) / (found.count + 1);
-        found.mid = (found.top + found.bot) / 2;
-        found.count++;
-      }
-    });
-    merged.sort(function(a, b) { return a.mid - b.mid; });
-
-    var systems = [];
-    var idx = 0;
-    while (idx + 1 < merged.length) {
-      var a = merged[idx], b = merged[idx + 1];
-      if ((b.mid - a.mid) < 0.125) {
-        var lMatch = sL.find(function(x) { return Math.abs(x.mid - a.mid) < 0.03; });
-        var rMatch = sR.find(function(x) { return Math.abs(x.mid - a.mid) < 0.03; });
-        var slope = (lMatch && rMatch) ? Math.max(-0.035, Math.min(0.035, (rMatch.mid - lMatch.mid) / 0.38)) : 0;
-        systems.push({
-          xStart: 0.13,
-          xEnd: 0.93,
-          rhY: Math.max(0.03, a.top - 0.018),
-          lhY: Math.min(0.96, b.bot + 0.028),
-          slope: slope
-        });
-        idx += 2;
-      } else {
-        idx++;
-      }
-    }
-
-    // Fallback if image has low contrast or non-standard spacing
-    if (systems.length < 2) {
-      systems = [];
-      for (var k = 0; k < 5; k++) {
-        var base = 0.12 + k * 0.165;
-        systems.push({ xStart: 0.13, xEnd: 0.93, rhY: base, lhY: base + 0.115, slope: 0 });
-      }
-    }
-    return systems;
-  }
-
-  function getActiveOverlaySources() {
-    if (overlayState.customPages.length) return overlayState.customPages;
-    var imgUploads = uploadedFiles.filter(function(f) { return f.previewUrl; });
-    if (imgUploads.length) {
-      return imgUploads.map(function(f, idx) { return { name: f.name || ("原圖-第" + (idx + 1) + "頁"), src: f.previewUrl }; });
-    }
-    if (currentScore && currentScore.id === "demo-tonghua") {
-      return DEMO_TONGHUA_PAGES;
-    }
-    return [];
-  }
-
-  function loadImagePromise(src) {
-    return new Promise(function(resolve, reject) {
-      var img = new Image();
-      img.onload = function() { resolve(img); };
-      img.onerror = function() { reject(new Error("圖片載入失敗")); };
-      img.src = src;
-    });
-  }
-
-  function drawJianpuTokenOnCanvas(ctx, ev, effKey, cx, cy, fontSize, color, whiteBg) {
-    var dur = describeDuration(ev.b);
-    var isRest = !ev.m || !ev.m.length;
-    var notes = [];
-    if (isRest) {
-      notes.push({ deg: "0", acc: 0, oct: 0, rest: true });
-    } else {
-      var seen = {};
-      ev.m.forEach(function(mid) {
-        var jp = midiToDisplayJianpu(mid, effKey);
-        var key = jp.oct + ":" + jp.deg + ":" + jp.acc;
-        if (!seen[key]) { seen[key] = 1; notes.push({ deg: String(jp.deg), acc: jp.acc, oct: jp.oct, rest: false }); }
-      });
-    }
-
-    var isChord = notes.length > 1;
-    var fSize = isChord ? Math.round(fontSize * 0.78) : fontSize;
-    var lineH = fSize * 1.02;
-    var totalH = notes.length * lineH + (dur.underlines * 4) + 12;
-    var suffix = (dur.dot ? "·" : "") + (dur.dashes > 0 ? "-".repeat(Math.min(3, dur.dashes)) : "");
-    var approxW = fSize * 0.95 + (notes.some(function(n){ return n.acc !== 0; }) ? fSize * 0.45 : 0) + (suffix ? suffix.length * fSize * 0.48 : 0);
-
-    var boxW = Math.max(fSize * 1.1, approxW + 8);
-    var boxH = Math.max(fSize * 1.35, totalH);
-    var bx = cx - boxW / 2;
-    var by = cy - boxH / 2;
-
-    ctx.save();
-    if (whiteBg) {
-      ctx.fillStyle = "rgba(255,255,255,0.88)";
-      var rr = 5;
-      ctx.beginPath();
-      ctx.moveTo(bx + rr, by);
-      ctx.lineTo(bx + boxW - rr, by);
-      ctx.quadraticCurveTo(bx + boxW, by, bx + boxW, by + rr);
-      ctx.lineTo(bx + boxW, by + boxH - rr);
-      ctx.quadraticCurveTo(bx + boxW, by + boxH, bx + boxW - rr, by + boxH);
-      ctx.lineTo(bx + rr, by + boxH);
-      ctx.quadraticCurveTo(bx, by + boxH, bx, by + boxH - rr);
-      ctx.lineTo(bx, by + rr);
-      ctx.quadraticCurveTo(bx, by, bx + rr, by);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    ctx.fillStyle = isRest ? "#666666" : color;
-    ctx.strokeStyle = isRest ? "#666666" : color;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // Draw notes stacked bottom-to-top (lowest at bottom, highest at top)
-    var topY = cy - ((notes.length - 1) * lineH) / 2;
-    var baseX = suffix ? (cx - suffix.length * fSize * 0.16) : cx;
-    for (var i = 0; i < notes.length; i++) {
-      var n = notes[notes.length - 1 - i]; // highest at top
-      var ny = topY + i * lineH;
-      ctx.font = "900 " + fSize + "px 'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif";
-      ctx.fillText(n.deg, baseX, ny);
-
-      if (n.acc !== 0) {
-        ctx.font = "900 " + Math.round(fSize * 0.56) + "px 'Segoe UI',sans-serif";
-        ctx.fillText(n.acc === 1 ? "#" : "b", baseX - fSize * 0.44, ny - fSize * 0.28);
-      }
-      if (n.oct > 0) {
-        var hiCnt = Math.min(2, n.oct);
-        for (var h = 0; h < hiCnt; h++) {
-          ctx.beginPath();
-          ctx.arc(baseX, ny - fSize * 0.54 - h * (fSize * 0.22), Math.max(1.8, fSize * 0.095), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      if (n.oct < 0) {
-        var loCnt = Math.min(2, -n.oct);
-        var uShift = (i === notes.length - 1) ? (dur.underlines * 4.2) : 0;
-        for (var l = 0; l < loCnt; l++) {
-          ctx.beginPath();
-          ctx.arc(baseX, ny + fSize * 0.54 + uShift + l * (fSize * 0.22), Math.max(1.8, fSize * 0.095), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-
-    // Underlines below lowest note
-    if (dur.underlines > 0) {
-      var lastNy = topY + (notes.length - 1) * lineH;
-      ctx.lineWidth = Math.max(1.6, fSize * 0.09);
-      for (var u = 0; u < dur.underlines; u++) {
-        var uy = lastNy + fSize * 0.48 + u * 4;
-        ctx.beginPath();
-        ctx.moveTo(baseX - fSize * 0.36, uy);
-        ctx.lineTo(baseX + fSize * 0.36, uy);
-        ctx.stroke();
-      }
-    }
-
-    // Suffix (augmentation dot / dashes)
-    if (suffix) {
-      ctx.font = "900 " + Math.round(fSize * 0.8) + "px 'Segoe UI',sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(suffix, baseX + fSize * 0.36, cy);
-    }
-
-    ctx.restore();
-    return { x: bx, y: by, w: boxW, h: boxH };
-  }
-
-  function renderOverlayPageCanvas(pageObj, pageIndex, startMeasureIdx, mps) {
-    var img = pageObj.img;
-    var canvas = pageObj.canvas;
-    if (!img || !canvas) return 0;
-    var W = img.naturalWidth;
-    var H = img.naturalHeight;
-    if (canvas.width !== W || canvas.height !== H) {
-      canvas.width = W;
-      canvas.height = H;
-    }
-    var ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(img, 0, 0, W, H);
-
-    var effKey = getEffectiveKey();
-    var scale = W / 1070;
-    var fontSize = Math.round(prefs.ovFont * scale);
-    var rhDyPx = prefs.ovRhDy * scale;
-    var lhDyPx = prefs.ovLhDy * scale;
-
-    // Small top-right badge showing current mode (正常 / 無升降)
-    ctx.save();
-    ctx.font = "900 " + Math.round(16 * scale) + "px 'PingFang TC','Microsoft JhengHei',sans-serif";
-    var badgeTxt = effKey.label + "｜右紅左藍";
-    var tw = ctx.measureText(badgeTxt).width;
-    ctx.fillStyle = "rgba(255,253,248,0.92)";
-    ctx.strokeStyle = "rgba(180,67,42,0.5)";
-    ctx.lineWidth = Math.max(1, 1.5 * scale);
-    var bPadX = 10 * scale, bPadY = 6 * scale;
-    var bX = W - tw - bPadX * 2 - 18 * scale, bY = 14 * scale;
-    ctx.fillRect(bX, bY, tw + bPadX * 2, 24 * scale + bPadY);
-    ctx.strokeRect(bX, bY, tw + bPadX * 2, 24 * scale + bPadY);
-    ctx.fillStyle = "#b4432a";
-    ctx.textBaseline = "middle";
-    ctx.fillText(badgeTxt, bX + bPadX, bY + (24 * scale + bPadY) / 2);
-    ctx.restore();
-
-    var hitBoxes = [];
-    var measures = currentScore.measures || [];
-    var curMi = startMeasureIdx;
-    var systems = pageObj.systems || [];
-
-    for (var si = 0; si < systems.length && curMi < measures.length; si++) {
-      var sys = systems[si];
-      var x0 = sys.xStart * W;
-      var x1 = sys.xEnd * W;
-      var sysW = x1 - x0;
-      var mWidth = sysW / mps;
-
-      for (var k = 0; k < mps && curMi < measures.length; k++) {
-        var ms = measures[curMi];
-        var mLeft = x0 + k * mWidth + mWidth * 0.05;
-        var mUsable = mWidth * 0.90;
-
-        ["rh", "lh"].forEach(function(hand) {
-          if (hand === "rh" && prefs.handView === "lh") return;
-          if (hand === "lh" && prefs.handView === "rh") return;
-          var list = ms[hand] || [];
-          var totalB = list.reduce(function(a, e) { return a + Math.max(0.25, e.b); }, 0) || 4;
-          var accB = 0;
-          list.forEach(function(ev, ei) {
-            var evB = Math.max(0.25, ev.b);
-            var frac = (accB + evB * 0.35) / totalB;
-            accB += evB;
-            if ((!ev.m || !ev.m.length) && !prefs.ovShowRest) return;
-
-            var xPos = mLeft + frac * mUsable;
-            var xFrac = xPos / W;
-            var tiltShift = (sys.slope || 0) * (xFrac - 0.5) * H;
-            var baseY = (hand === "rh" ? sys.rhY : sys.lhY) * H + tiltShift + (hand === "rh" ? rhDyPx : lhDyPx);
-
-            var oKey = curMi + ":" + hand + ":" + ei;
-            var off = overlayState.offsets[oKey];
-            var drawX = xPos + (off ? off.dx * W : 0);
-            var drawY = baseY + (off ? off.dy * H : 0);
-            var col = hand === "rh" ? prefs.ovRhColor : prefs.ovLhColor;
-
-            var box = drawJianpuTokenOnCanvas(ctx, ev, effKey, drawX, drawY, fontSize, col, prefs.ovWhiteBg);
-            hitBoxes.push({ key: oKey, x: box.x, y: box.y, w: box.w, h: box.h, cx: drawX, cy: drawY });
-          });
-        });
-
-        curMi++;
-      }
-    }
-
-    pageObj.hitBoxes = hitBoxes;
-    return curMi - startMeasureIdx;
-  }
-
-  function redrawAllOverlayCanvases() {
-    var curMi = 0;
-    var mps = prefs.ovMps || 3;
-    overlayState.pages.forEach(function(pObj, idx) {
-      var used = renderOverlayPageCanvas(pObj, idx, curMi, mps);
-      curMi += used;
-    });
-  }
-
-  function bindCanvasDrag(pageObj) {
-    var canvas = pageObj.canvas;
-    var drag = null;
-    function getPt(e) {
-      var rect = canvas.getBoundingClientRect();
-      return {
-        x: (e.clientX - rect.left) * (canvas.width / rect.width),
-        y: (e.clientY - rect.top) * (canvas.height / rect.height)
-      };
-    }
-    canvas.addEventListener("pointerdown", function(e) {
-      var pt = getPt(e);
-      var boxes = pageObj.hitBoxes || [];
-      for (var i = boxes.length - 1; i >= 0; i--) {
-        var b = boxes[i];
-        if (pt.x >= b.x - 6 && pt.x <= b.x + b.w + 6 && pt.y >= b.y - 6 && pt.y <= b.y + b.h + 6) {
-          var prev = overlayState.offsets[b.key] || { dx: 0, dy: 0 };
-          drag = { key: b.key, startX: pt.x, startY: pt.y, baseDx: prev.dx, baseDy: prev.dy };
-          canvas.classList.add("dragging");
-          if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
-          e.preventDefault();
-          return;
-        }
-      }
-    });
-    canvas.addEventListener("pointermove", function(e) {
-      if (!drag) return;
-      var pt = getPt(e);
-      overlayState.offsets[drag.key] = {
-        dx: drag.baseDx + (pt.x - drag.startX) / canvas.width,
-        dy: drag.baseDy + (pt.y - drag.startY) / canvas.height
-      };
-      redrawAllOverlayCanvases();
-      e.preventDefault();
-    });
-    function endDrag() {
-      if (!drag) return;
-      drag = null;
-      canvas.classList.remove("dragging");
-    }
-    canvas.addEventListener("pointerup", endDrag);
-    canvas.addEventListener("pointercancel", endDrag);
-  }
-
-  function buildOverlayStage() {
-    var stage = document.getElementById("overlayStage");
-    var sources = getActiveOverlaySources();
-    if (!sources.length) {
-      overlayState.pages = [];
-      stage.innerHTML = '<div class="overlay-empty">' +
-        '<div style="font-size:30px">🖼️</div>' +
-        '<div>目前曲目還沒有對應的五線譜原圖</div>' +
-        '<div style="font-size:13px;font-weight:700">你可以點下方按鈕載入五線譜照片，或在「📷 圖片／PDF 轉譜」上傳原圖，就能直接把簡譜疊在原圖上！</div>' +
-        '<button type="button" class="btn primary sm" id="ovEmptyPickBtn">📁 選擇五線譜原圖</button>' +
-      '</div>';
-      var eb = document.getElementById("ovEmptyPickBtn");
-      if (eb) eb.addEventListener("click", function() { document.getElementById("ovExtraImgInput").click(); });
-      return;
-    }
-
-    stage.innerHTML = '<div style="padding:20px;font-weight:800;color:var(--sub)">正在載入原圖並對齊五線譜位置…</div>';
-    Promise.all(sources.map(function(s) {
-      return loadImagePromise(s.src).then(function(img) {
-        return {
-          name: s.name,
-          img: img,
-          systems: s.systems ? deepClone(s.systems) : detectGrandSystemsFromImage(img),
-          hitBoxes: [],
-          canvas: null
-        };
-      });
-    })).then(function(loaded) {
-      overlayState.pages = loaded;
-      stage.innerHTML = "";
-      loaded.forEach(function(pObj, idx) {
-        var card = document.createElement("div");
-        card.className = "overlay-page-card";
-
-        var head = document.createElement("div");
-        head.className = "overlay-page-head no-print";
-        head.innerHTML = '<span>📄 ' + esc(pObj.name) + '（第 ' + (idx + 1) + ' / ' + loaded.length + ' 頁，偵測 ' + pObj.systems.length + ' 行大譜表）</span>' +
-          '<button type="button" class="btn sm primary" data-ov-dl="' + idx + '">⬇️ 下載此頁圖片 (PNG)</button>';
-
-        var canvas = document.createElement("canvas");
-        canvas.className = "overlay-canvas";
-        pObj.canvas = canvas;
-
-        card.appendChild(head);
-        card.appendChild(canvas);
-        stage.appendChild(card);
-        bindCanvasDrag(pObj);
-
-        head.querySelector("[data-ov-dl]").addEventListener("click", function() {
-          var a = document.createElement("a");
-          a.href = canvas.toDataURL("image/png");
-          a.download = (currentScore.title || "轉譜") + "-原圖疊簡譜-P" + (idx + 1) + ".png";
-          document.body.appendChild(a); a.click(); a.remove();
-        });
-      });
-      redrawAllOverlayCanvases();
-    }).catch(function(err) {
-      stage.innerHTML = '<div class="overlay-empty">載入原圖失敗：' + esc(err.message) + '</div>';
-    });
-  }
-
-  function syncOverlayControls() {
-    document.querySelectorAll("[data-vmode]").forEach(function(b) {
-      var on = b.getAttribute("data-vmode") === prefs.viewMode;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    document.getElementById("sheetPaper").classList.toggle("hidden", prefs.viewMode !== "sheet");
-    document.getElementById("overlaySection").classList.toggle("hidden", prefs.viewMode !== "overlay");
-    document.querySelectorAll("[data-ov-mps]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-ov-mps")) === prefs.ovMps); });
-    document.getElementById("ovFontRange").value = prefs.ovFont;
-    document.getElementById("ovFontLbl").textContent = prefs.ovFont;
-    document.getElementById("ovRhOffset").value = prefs.ovRhDy;
-    document.getElementById("ovLhOffset").value = prefs.ovLhDy;
-    document.querySelectorAll("[data-ov-rhc]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-ov-rhc") === prefs.ovRhColor); });
-    document.querySelectorAll("[data-ov-lhc]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-ov-lhc") === prefs.ovLhColor); });
-    document.getElementById("ovBgToggle").classList.toggle("on", !!prefs.ovWhiteBg);
-    document.getElementById("ovRestToggle").classList.toggle("on", !!prefs.ovShowRest);
-  }
-
-  // Hook renderSheet so changes to 正常/無升降, 首調/固定調, 移調, 雙手/單手 auto-redraw overlay too!
-  var _origRenderSheet = renderSheet;
-  renderSheet = function() {
-    _origRenderSheet();
-    syncOverlayControls();
-    if (prefs.viewMode === "overlay") {
-      if (overlayState.pages.length) redrawAllOverlayCanvases();
-      else buildOverlayStage();
-    }
-  };
-
-  document.getElementById("viewModeBar").addEventListener("click", function(e) {
-    var b = e.target.closest("[data-vmode]");
-    if (!b) return;
-    prefs.viewMode = b.getAttribute("data-vmode");
-    savePrefs();
-    syncOverlayControls();
-    if (prefs.viewMode === "overlay") buildOverlayStage();
-  });
-  document.querySelectorAll("[data-ov-mps]").forEach(function(b) {
-    b.addEventListener("click", function() { prefs.ovMps = Number(b.getAttribute("data-ov-mps")); savePrefs(); syncOverlayControls(); redrawAllOverlayCanvases(); });
-  });
-  document.getElementById("ovFontRange").addEventListener("input", function(e) { prefs.ovFont = Number(e.target.value); document.getElementById("ovFontLbl").textContent = prefs.ovFont; savePrefs(); redrawAllOverlayCanvases(); });
-  document.getElementById("ovRhOffset").addEventListener("input", function(e) { prefs.ovRhDy = Number(e.target.value); savePrefs(); redrawAllOverlayCanvases(); });
-  document.getElementById("ovLhOffset").addEventListener("input", function(e) { prefs.ovLhDy = Number(e.target.value); savePrefs(); redrawAllOverlayCanvases(); });
-  document.querySelectorAll("[data-ov-rhc]").forEach(function(b) {
-    b.addEventListener("click", function() { prefs.ovRhColor = b.getAttribute("data-ov-rhc"); savePrefs(); syncOverlayControls(); redrawAllOverlayCanvases(); });
-  });
-  document.querySelectorAll("[data-ov-lhc]").forEach(function(b) {
-    b.addEventListener("click", function() { prefs.ovLhColor = b.getAttribute("data-ov-lhc"); savePrefs(); syncOverlayControls(); redrawAllOverlayCanvases(); });
-  });
-  document.getElementById("ovBgToggle").addEventListener("click", function() { prefs.ovWhiteBg = !prefs.ovWhiteBg; savePrefs(); syncOverlayControls(); redrawAllOverlayCanvases(); });
-  document.getElementById("ovRestToggle").addEventListener("click", function() { prefs.ovShowRest = !prefs.ovShowRest; savePrefs(); syncOverlayControls(); redrawAllOverlayCanvases(); });
-  document.getElementById("ovResetDrag").addEventListener("click", function() {
-    overlayState.offsets = {};
-    prefs.ovRhDy = 0; prefs.ovLhDy = 0;
-    savePrefs(); syncOverlayControls(); redrawAllOverlayCanvases();
-  });
-  var ovExtraIn = document.getElementById("ovExtraImgInput");
-  document.getElementById("ovLoadImgBtn").addEventListener("click", function() { ovExtraIn.value = ""; ovExtraIn.click(); });
-  ovExtraIn.addEventListener("change", function() {
-    var files = Array.prototype.slice.call(ovExtraIn.files || []);
-    if (!files.length) return;
-    Promise.all(files.map(function(f) {
-      return new Promise(function(resolve) {
-        var r = new FileReader();
-        r.onload = function() { resolve({ name: f.name, src: String(r.result || "") }); };
-        r.readAsDataURL(f);
-      });
-    })).then(function(list) {
-      overlayState.customPages = list;
-      overlayState.offsets = {};
-      buildOverlayStage();
-    });
   });
 
   window.addEventListener("resize", function() { renderSheet(); });
 
-  // Init
+  // ===== Init: Load 924-song index & open 光良《第一次》with chords immediately =====
   applyTheme();
-  renderDemos();
   renderLibrary();
   renderSheet();
-  if (prefs.viewMode === "overlay") buildOverlayStage();
+
+  fetch("./songs-index.json")
+    .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(data) {
+      catalog = Array.isArray(data) ? data : [];
+      renderSongGrid();
+      // Auto-load 光良《第一次》(POP909 #694, C major, clean chords + double-hand!)
+      if (catalog.some(function(x) { return x[0] === "694"; })) {
+        selectCatalogSong("694", false);
+      } else if (catalog.length) {
+        selectCatalogSong(catalog[0][0], false);
+      }
+    })
+    .catch(function(err) {
+      document.getElementById("dbCountLbl").textContent = "索引載入失敗";
+      setStatus("dbStatus", "曲庫索引載入失敗：" + err.message, "err");
+    });
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(function() {});

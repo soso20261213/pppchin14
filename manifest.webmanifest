@@ -2,7 +2,7 @@
   "name": "轉譜",
   "short_name": "轉譜",
   "lang": "zh-Hant",
-  "description": "五線譜圖片、PDF、MusicXML 與 MIDI 轉換成鋼琴雙手簡譜，支援移調、雙手試聽、點音校對與 A4 列印",
+  "description": "924 首華語流行鋼琴雙手簡譜與和弦查詢庫，支援正常／無升降純白鍵切換、移調、雙手試聽、樂譜檔匯入與 A4 列印",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
