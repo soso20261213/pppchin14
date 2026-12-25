@@ -1,6 +1,6 @@
 {
-  "name": "轉譜",
-  "short_name": "轉譜",
+  "name": "簡譜",
+  "short_name": "簡譜",
   "lang": "zh-Hant",
   "description": "924 首華語流行鋼琴雙手簡譜與和弦查詢庫，支援正常／無升降純白鍵切換、移調、雙手試聽、樂譜檔匯入與 A4 列印",
   "start_url": ".",
@@ -10,19 +10,19 @@
   "theme_color": "#14224a",
   "icons": [
     {
-      "src": "icon-192-v1.png",
+      "src": "icon-192-v2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512-v1.png",
+      "src": "icon-512-v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512-v1.png",
+      "src": "icon-512-v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
