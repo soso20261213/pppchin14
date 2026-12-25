@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14224a">
-<meta name="app-version" content="v2.4">
+<meta name="app-version" content="v2.5">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon-192-v1.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
@@ -317,7 +317,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     <div class="brand">
       <img src="icon-192-v1.png" alt="轉譜">
       <h1>轉譜</h1>
-      <span class="ver">v2.4</span>
+      <span class="ver">v2.5</span>
       <span class="brand-sub">924 首自有鋼琴雙手簡譜＋和弦庫</span>
     </div>
     <div class="top-tools">
@@ -458,6 +458,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         <button type="button" class="btn sm on" id="btnMuteRh">🔊 右手</button>
         <button type="button" class="btn sm on" id="btnMuteLh">🔊 左手</button>
         <button type="button" class="btn sm" id="btnMetro">⏱ 節拍器</button>
+        <button type="button" class="btn sm" id="btnTestTone" title="測試是否有聲音">🔔 測音</button>
       </div>
     </div>
 
@@ -628,7 +629,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   var activeSongId = "";
   var currentScore = deepClone(FALLBACK_SCORE);
   var selectedEv = null;
-  var playing = { active: false, timers: [], ctx: null };
+  var playing = { active: false, timers: [], nodes: [], ctx: null, outNode: null, runId: 0 };
 
   // ===== Utils =====
   function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -1648,56 +1649,105 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       });
   }
 
-  // ===== Web Audio Piano Synthesizer =====
+  // ===== Web Audio Piano Synthesizer (Just-in-Time Scheduler + Loud Crisp Tone) =====
   function ensureAudioCtx() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
     if (!playing.ctx) {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) playing.ctx = new AC();
+      if (!AC) return null;
+      playing.ctx = new AC();
+      var comp = playing.ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 18;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.005;
+      comp.release.value = 0.15;
+      var masterOut = playing.ctx.createGain();
+      masterOut.gain.value = 0.9;
+      masterOut.connect(comp);
+      comp.connect(playing.ctx.destination);
+      playing.outNode = masterOut;
     }
-    if (playing.ctx && playing.ctx.state === "suspended") playing.ctx.resume();
     return playing.ctx;
+  }
+
+  function unlockAudioAndRun(fn) {
+    var ctx = ensureAudioCtx();
+    if (!ctx) {
+      setStatus("dbStatus", "此瀏覽器不支援網頁音效播放。", "err");
+      return;
+    }
+    if (ctx.state === "suspended") {
+      ctx.resume().then(function() { fn(ctx); }).catch(function() { fn(ctx); });
+    } else {
+      fn(ctx);
+    }
   }
 
   function playPianoNote(midi, durSec, gainScale, startTime) {
     var ctx = ensureAudioCtx();
-    if (!ctx) return;
-    var now = startTime != null ? startTime : ctx.currentTime;
+    if (!ctx || !playing.outNode) return;
+    var now = startTime != null ? Math.max(ctx.currentTime, startTime) : ctx.currentTime;
+    var dur = Math.max(0.14, durSec || 0.4);
     var freq = 440 * Math.pow(2, (midi - 69) / 12);
-    var master = ctx.createGain();
-    var vol = Math.min(0.26, Math.max(0.04, gainScale || 0.16));
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.linearRampToValueAtTime(vol, now + 0.012);
-    master.gain.exponentialRampToValueAtTime(vol * 0.42, now + Math.min(0.25, durSec * 0.6));
-    master.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.18, durSec + 0.14));
-    master.connect(ctx.destination);
+    var vol = Math.min(0.65, Math.max(0.12, gainScale || 0.42));
+
+    var env = ctx.createGain();
+    var attackEnd = now + 0.012;
+    var decayEnd = Math.max(attackEnd + 0.04, now + Math.min(0.32, dur * 0.65));
+    var releaseEnd = Math.max(decayEnd + 0.06, now + dur + 0.18);
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(vol, attackEnd);
+    env.gain.exponentialRampToValueAtTime(Math.max(0.01, vol * 0.45), decayEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+    env.connect(playing.outNode);
 
     var osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), osc3 = ctx.createOscillator();
     var g2 = ctx.createGain(), g3 = ctx.createGain();
     osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, now);
-    osc2.type = "sine"; osc2.frequency.setValueAtTime(freq * 2, now); g2.gain.setValueAtTime(0.3, now);
-    osc3.type = "sine"; osc3.frequency.setValueAtTime(freq * 3, now); g3.gain.setValueAtTime(0.09, now);
-    osc1.connect(master); osc2.connect(g2); g2.connect(master); osc3.connect(g3); g3.connect(master);
-    var stopAt = now + Math.max(0.2, durSec + 0.18);
+    osc2.type = "sine"; osc2.frequency.setValueAtTime(freq * 2, now); g2.gain.setValueAtTime(0.38, now);
+    osc3.type = "sine"; osc3.frequency.setValueAtTime(freq * 3, now); g3.gain.setValueAtTime(0.14, now);
+    osc1.connect(env); osc2.connect(g2); g2.connect(env); osc3.connect(g3); g3.connect(env);
+
+    var stopAt = releaseEnd + 0.04;
     osc1.start(now); osc2.start(now); osc3.start(now);
     osc1.stop(stopAt); osc2.stop(stopAt); osc3.stop(stopAt);
+
+    var entry = [osc1, osc2, osc3, env];
+    playing.nodes.push(entry);
+    osc1.onended = function() {
+      var idx = playing.nodes.indexOf(entry);
+      if (idx >= 0) playing.nodes.splice(idx, 1);
+      try { env.disconnect(); } catch (e) {}
+    };
   }
 
   function playClick(accent, startTime) {
     var ctx = ensureAudioCtx();
-    if (!ctx) return;
-    var now = startTime != null ? startTime : ctx.currentTime;
+    if (!ctx || !playing.outNode) return;
+    var now = startTime != null ? Math.max(ctx.currentTime, startTime) : ctx.currentTime;
     var osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = "sine"; osc.frequency.setValueAtTime(accent ? 1200 : 880, now);
-    g.gain.setValueAtTime(accent ? 0.13 : 0.06, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(now); osc.stop(now + 0.05);
+    osc.type = "sine"; osc.frequency.setValueAtTime(accent ? 1320 : 960, now);
+    g.gain.setValueAtTime(accent ? 0.32 : 0.16, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+    osc.connect(g); g.connect(playing.outNode);
+    osc.start(now); osc.stop(now + 0.06);
   }
 
   function stopPlayback() {
     playing.active = false;
+    playing.runId++;
     playing.timers.forEach(function(t) { clearTimeout(t); });
     playing.timers = [];
+    playing.nodes.forEach(function(arr) {
+      for (var i = 0; i < 3; i++) { try { arr[i].stop(); } catch (e) {} }
+      try { arr[3].disconnect(); } catch (e) {}
+    });
+    playing.nodes = [];
     document.querySelectorAll(".jp-ev.playing").forEach(function(el) { el.classList.remove("playing"); });
     document.getElementById("btnPlay").disabled = false;
     document.getElementById("btnPlay").textContent = "▶ 雙手試聽";
@@ -1706,63 +1756,73 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 
   function startPlayback(fromMeasure) {
     stopPlayback();
-    var ctx = ensureAudioCtx();
-    if (!ctx) return;
-    playing.active = true;
-    document.getElementById("btnPlay").disabled = true;
-    document.getElementById("btnPlay").textContent = "♪ 播放中…";
-    document.getElementById("btnStop").disabled = false;
+    var myRun = playing.runId;
+    unlockAudioAndRun(function(ctx) {
+      if (myRun !== playing.runId) return;
+      playing.active = true;
+      document.getElementById("btnPlay").disabled = true;
+      document.getElementById("btnStop").disabled = false;
 
-    var secPerBeat = 60 / (currentScore.bpm || 88);
-    var ts = parseTimeSig(currentScore.timeSig);
-    var baseTime = ctx.currentTime + 0.08;
-    var curBeatOffset = 0;
-    var startIdx = Math.max(0, fromMeasure || 0);
+      var ts = parseTimeSig(currentScore.timeSig);
+      var totalM = currentScore.measures.length;
+      var curMi = Math.max(0, fromMeasure || 0);
 
-    for (var mi = startIdx; mi < currentScore.measures.length; mi++) {
-      var ms = currentScore.measures[mi];
-      var lhEvents = getMeasureLhEvents(mi, ts.beats);
-      var rhSum = ms.rh.reduce(function(a, e) { return a + e.b; }, 0);
-      var lhSum = lhEvents.reduce(function(a, e) { return a + e.b; }, 0);
-      var mBeats = Math.max(rhSum, lhSum, ts.beats);
+      function playOneMeasure() {
+        if (!playing.active || myRun !== playing.runId) return;
+        if (curMi >= totalM) { stopPlayback(); return; }
 
-      if (prefs.metro) {
-        for (var mb = 0; mb < Math.ceil(mBeats); mb++) {
-          playClick(mb === 0, baseTime + (curBeatOffset + mb) * secPerBeat);
+        var mi = curMi++;
+        var ms = currentScore.measures[mi];
+        var secPerBeat = 60 / (currentScore.bpm || 88);
+        var lhEvents = getMeasureLhEvents(mi, ts.beats);
+        var rhSum = ms.rh.reduce(function(a, e) { return a + e.b; }, 0);
+        var lhSum = lhEvents.reduce(function(a, e) { return a + e.b; }, 0);
+        var mBeats = Math.max(rhSum, lhSum, ts.beats);
+        var baseTime = ctx.currentTime + 0.04;
+
+        document.getElementById("btnPlay").textContent = "♪ 第 " + (mi + 1) + "/" + totalM + " 小節";
+
+        if (prefs.metro) {
+          for (var mb = 0; mb < Math.ceil(mBeats); mb++) {
+            playClick(mb === 0, baseTime + mb * secPerBeat);
+          }
         }
+
+        ["rh", "lh"].forEach(function(hand) {
+          var muted = (hand === "rh" && prefs.muteRh) || (hand === "lh" && prefs.muteLh);
+          var bOff = 0;
+          var handList = hand === "rh" ? ms.rh : lhEvents;
+          handList.forEach(function(ev, ei) {
+            var evStartSec = baseTime + bOff * secPerBeat;
+            var evDurSec = Math.max(0.14, ev.b * secPerBeat * 0.94);
+            var delayMs = Math.max(0, (evStartSec - ctx.currentTime) * 1000);
+            var endMs = delayMs + Math.max(90, ev.b * secPerBeat * 920);
+            if (!muted && !ev.tie && ev.m && ev.m.length) {
+              var gain = (hand === "rh" ? 0.46 : 0.30) / Math.sqrt(ev.m.length);
+              ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), evDurSec, gain, evStartSec); });
+            }
+            (function(mIdx, hName, eIdx) {
+              var t1 = setTimeout(function() {
+                if (!playing.active || myRun !== playing.runId) return;
+                var el = document.querySelector('.jp-ev[data-mi="' + mIdx + '"][data-hand="' + hName + '"][data-ei="' + eIdx + '"]');
+                if (el) el.classList.add("playing");
+              }, delayMs);
+              var t2 = setTimeout(function() {
+                var el = document.querySelector('.jp-ev[data-mi="' + mIdx + '"][data-hand="' + hName + '"][data-ei="' + eIdx + '"]');
+                if (el) el.classList.remove("playing");
+              }, endMs);
+              playing.timers.push(t1, t2);
+            })(mi, hand, ei);
+            bOff += ev.b;
+          });
+        });
+
+        var nextTimer = setTimeout(playOneMeasure, Math.max(120, mBeats * secPerBeat * 1000));
+        playing.timers.push(nextTimer);
       }
 
-      ["rh", "lh"].forEach(function(hand) {
-        var muted = (hand === "rh" && prefs.muteRh) || (hand === "lh" && prefs.muteLh);
-        var bOff = 0;
-        var handList = hand === "rh" ? ms.rh : lhEvents;
-        handList.forEach(function(ev, ei) {
-          var evStartSec = baseTime + (curBeatOffset + bOff) * secPerBeat;
-          var evDurSec = Math.max(0.12, ev.b * secPerBeat * 0.94);
-          var delayMs = Math.max(0, (evStartSec - ctx.currentTime) * 1000);
-          var endMs = delayMs + Math.max(90, ev.b * secPerBeat * 920);
-          if (!muted && !ev.tie && ev.m && ev.m.length) {
-            var gain = (hand === "rh" ? 0.19 : 0.12) / Math.sqrt(ev.m.length);
-            ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), evDurSec, gain, evStartSec); });
-          }
-          (function(mIdx, hName, eIdx) {
-            var t1 = setTimeout(function() {
-              if (!playing.active) return;
-              var el = document.querySelector('.jp-ev[data-mi="' + mIdx + '"][data-hand="' + hName + '"][data-ei="' + eIdx + '"]');
-              if (el) el.classList.add("playing");
-            }, delayMs);
-            var t2 = setTimeout(function() {
-              var el = document.querySelector('.jp-ev[data-mi="' + mIdx + '"][data-hand="' + hName + '"][data-ei="' + eIdx + '"]');
-              if (el) el.classList.remove("playing");
-            }, endMs);
-            playing.timers.push(t1, t2);
-          })(mi, hand, ei);
-          bOff += ev.b;
-        });
-      });
-      curBeatOffset += mBeats;
-    }
-    playing.timers.push(setTimeout(stopPlayback, (curBeatOffset * secPerBeat + 0.35) * 1000));
+      playOneMeasure();
+    });
   }
 
   // ===== Note Editor =====
@@ -1944,6 +2004,13 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   document.getElementById("btnMuteRh").addEventListener("click", function() { prefs.muteRh = !prefs.muteRh; savePrefs(); syncControlButtons(); });
   document.getElementById("btnMuteLh").addEventListener("click", function() { prefs.muteLh = !prefs.muteLh; savePrefs(); syncControlButtons(); });
   document.getElementById("btnMetro").addEventListener("click", function() { prefs.metro = !prefs.metro; savePrefs(); syncControlButtons(); });
+  document.getElementById("btnTestTone").addEventListener("click", function() {
+    unlockAudioAndRun(function(ctx) {
+      var t0 = ctx.currentTime + 0.02;
+      [60, 64, 67, 72].forEach(function(m, i) { playPianoNote(m, 0.32, 0.5, t0 + i * 0.16); });
+      setStatus("dbStatus", "🔔 已送出測試音（Do-Mi-Sol-Do，音效狀態：" + ctx.state + "）。若仍聽不到請確認裝置未靜音或改用 Chrome／Safari 開啟。", "ok");
+    });
+  });
 
   // Library save & backup
   document.getElementById("btnSaveLib").addEventListener("click", function() {
@@ -1963,7 +2030,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     prefs.transpose = 0; selectedEv = null; renderSheet(); renderLibrary();
   });
   document.getElementById("btnExportJson").addEventListener("click", function() {
-    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.4", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
+    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.5", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a"); a.href = url; a.download = "zhuanpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
@@ -1998,7 +2065,11 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       // Preview the generated chord sound when clicking in LH chord mode
       var mi = Number(evEl.getAttribute("data-mi")), ei = Number(evEl.getAttribute("data-ei"));
       var ev = getMeasureLhEvents(mi, parseTimeSig(currentScore.timeSig).beats)[ei];
-      if (ev && ev.m && ev.m.length) ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), 0.55, 0.16); });
+      if (ev && ev.m && ev.m.length) {
+        unlockAudioAndRun(function() {
+          ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), 0.55, 0.36); });
+        });
+      }
       return;
     }
     openEditor(Number(evEl.getAttribute("data-mi")), hand, Number(evEl.getAttribute("data-ei")));
@@ -2006,7 +2077,9 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   document.getElementById("edClose").addEventListener("click", closeEditor);
   document.getElementById("edPreviewSound").addEventListener("click", function() {
     var ev = getSelectedEvent(); if (!ev || !ev.m.length) return;
-    ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), Math.max(0.35, ev.b * 0.5), 0.18); });
+    unlockAudioAndRun(function() {
+      ev.m.forEach(function(mid) { playPianoNote(getPlaybackMidi(mid), Math.max(0.35, ev.b * 0.5), 0.42); });
+    });
   });
   document.getElementById("edChordBar").addEventListener("click", function(e) {
     var b = e.target.closest("[data-ed-cidx]"); if (!b || !selectedEv) return;
