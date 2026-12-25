@@ -1,0 +1,31 @@
+{
+  "name": "轉譜",
+  "short_name": "轉譜",
+  "lang": "zh-Hant",
+  "description": "五線譜圖片、PDF、MusicXML 與 MIDI 轉換成鋼琴雙手簡譜，支援移調、雙手試聽、點音校對與 A4 列印",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#14224a",
+  "theme_color": "#14224a",
+  "icons": [
+    {
+      "src": "icon-192-v1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-v1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-v1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

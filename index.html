@@ -1,0 +1,2189 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex,nofollow">
+<script>try{if(localStorage.getItem("xian-apps-gate-v1")!=="9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1"&&localStorage.getItem("xian-apps-share-v1:xian-xian-mei-shi")!=="2cd7d99d06df9c57fd029799668518128d8d1fe057c64df3983ca8609981bc94")document.documentElement.classList.add("xian-gate-locked");}catch(e){document.documentElement.classList.add("xian-gate-locked");}</script>
+<style>
+html.xian-gate-locked body>*:not(#xian-gate){display:none!important;}
+html.xian-gate-locked body{overflow:hidden!important;}
+html:not(.xian-gate-locked) #xian-gate{display:none!important;}
+#xian-gate{position:fixed;inset:0;z-index:2147483647;background:#f6f2e8;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;}
+#xian-gate .xian-gate-card{background:#fffdf8;color:#3d352d;border:1px solid #dfd2bc;border-radius:18px;padding:28px 24px;width:100%;max-width:320px;box-sizing:border-box;text-align:center;box-shadow:0 10px 30px rgba(74,58,38,.12);}
+#xian-gate h1{font-size:22px;margin:0 0 6px;font-weight:800;letter-spacing:.04em;color:#3f3528;}
+#xian-gate p{font-size:13px;margin:0 0 18px;color:#7a6f5f;}
+#xian-gate input{width:100%;box-sizing:border-box;font-size:20px;text-align:center;letter-spacing:.35em;padding:12px 10px;border:2px solid #d4a017;border-radius:12px;background:#fcf9f2;color:#3d352d;outline:none;}
+#xian-gate button{width:100%;margin-top:14px;font-size:17px;font-weight:700;padding:12px;border:0;border-radius:12px;background:#192856;color:#fffdf8;cursor:pointer;}
+#xian-gate .xian-gate-err{min-height:20px;margin-top:10px;font-size:14px;color:#c0392b;font-weight:600;}
+#xian-gate-lock{position:fixed;right:10px;bottom:10px;z-index:2147483646;font-size:11px;line-height:1;padding:6px 9px;border:1px solid rgba(128,128,128,.45);border-radius:999px;background:rgba(255,255,255,.72);color:#555;cursor:pointer;font-family:system-ui,sans-serif;}
+</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14224a">
+<meta name="app-version" content="v1.0">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" href="icon-192-v1.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
+<title>轉譜｜五線譜轉雙手簡譜</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f6f2e8;--card:#fffdf8;--tray:#eee5d6;--ink:#2f2922;--sub:#6f6455;--line:#dfd6c6;
+  --accent:#1e3168;--accent-warm:#b4432a;--accent-soft:rgba(180,67,42,.11);
+  --ok:#137333;--ok-bg:#e6f4ea;--err:#c5221f;--err-bg:#fdecea;
+  --rh:#1e3168;--lh:#7c4a1d;--play-bg:#ffe9a8;--play-border:#d97706;
+  --note-size:21px;
+}
+body.dark{
+  --bg:#101522;--card:#192030;--tray:#232b3e;--ink:#eef1f7;--sub:#9ba3b4;--line:#31394d;
+  --accent:#d99a3a;--accent-warm:#d95b43;--accent-soft:rgba(217,91,67,.18);
+  --ok:#26c281;--ok-bg:rgba(38,194,129,.16);--err:#ff6b6b;--err-bg:rgba(255,107,107,.16);
+  --rh:#9ec5ff;--lh:#f3be83;--play-bg:rgba(245,158,11,.28);--play-border:#fbbf24;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:15.5px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,a,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:10px 12px calc(68px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 14px;box-shadow:0 2px 10px rgba(64,49,28,.06)}
+.brand{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.brand h1{margin:0;font-size:20px;font-weight:900;letter-spacing:.03em}
+.ver{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--tray);color:var(--sub)}
+.brand-sub{font-size:13px;font-weight:700;color:var(--sub)}
+.top-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tool-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--tray);color:var(--ink);font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
+.tool-btn:hover{filter:brightness(.95)}
+.tool-btn.primary{background:var(--accent-warm);color:#fff;border-color:var(--accent-warm)}
+.tool-btn.primary:hover{filter:brightness(1.07)}
+
+.main-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 2px 10px rgba(64,49,28,.05)}
+.nav-tab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 10px;border-radius:12px;border:1.5px solid transparent;background:var(--tray);color:var(--ink);font-size:15.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.nav-tab.on{background:var(--accent-warm);color:#fff;border-color:var(--accent-warm);box-shadow:0 2px 8px rgba(180,67,42,.24)}
+@media(max-width:560px){
+  .wrap{padding:8px 8px calc(68px + env(safe-area-inset-bottom,0px));gap:9px}
+  .topbar{padding:8px 10px}
+  .brand h1{font-size:18px}
+  .brand-sub{display:none}
+  .tool-btn{min-height:36px;padding:4px 10px;font-size:13px}
+  .nav-tab{font-size:13.5px;padding:7px 4px;min-height:42px}
+  .card{padding:11px 11px;gap:10px}
+  .sheet-paper{padding:14px 10px 20px}
+  .sheet-title{font-size:21px}
+  .ctrl-strip{padding:8px 9px;gap:6px}
+  .ctrl-sep{display:none}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(64,49,28,.06);display:flex;flex-direction:column;gap:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-head h2{margin:0;font-size:18px;font-weight:900;display:flex;align-items:center;gap:7px}
+.card-sub{font-size:13px;color:var(--sub);font-weight:700}
+.hidden{display:none!important}
+
+/* Upload & AI Panel */
+.dropzone{border:2px dashed var(--line);border-radius:14px;background:var(--tray);padding:18px 14px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;display:flex;flex-direction:column;align-items:center;gap:8px}
+.dropzone:hover,.dropzone.dragover{border-color:var(--accent-warm);background:var(--accent-soft)}
+.dropzone-icon{font-size:32px;line-height:1}
+.dropzone-title{font-size:16px;font-weight:900}
+.dropzone-hint{font-size:13px;color:var(--sub);font-weight:700}
+.upload-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+
+.file-list{display:flex;gap:10px;flex-wrap:wrap}
+.file-chip{position:relative;display:flex;align-items:center;gap:8px;background:var(--tray);border:1px solid var(--line);border-radius:12px;padding:6px 10px;max-width:260px}
+.file-chip img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff}
+.file-chip .pdf-ico{width:46px;height:46px;border-radius:8px;background:var(--accent-warm);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0}
+.file-chip-info{min-width:0;display:flex;flex-direction:column}
+.file-chip-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-chip-size{font-size:11.5px;color:var(--sub);font-weight:700}
+.file-chip-del{margin-left:auto;border:0;background:transparent;color:var(--sub);font-size:16px;font-weight:900;cursor:pointer;padding:2px 5px;border-radius:6px}
+.file-chip-del:hover{color:var(--err);background:var(--err-bg)}
+
+.api-box{background:var(--tray);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:8px}
+.api-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.input-field{flex:1 1 220px;min-height:38px;padding:7px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14.5px;font-weight:700;outline:none}
+.input-field:focus{border-color:var(--accent-warm)}
+.select-field{min-height:38px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:800;cursor:pointer}
+
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:7px 15px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(.95)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent-warm);border-color:var(--accent-warm);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{min-height:33px;padding:4px 10px;font-size:13px;border-radius:9px}
+.btn.on{background:var(--accent-warm);border-color:var(--accent-warm);color:#fff}
+
+.status-bar{padding:9px 12px;border-radius:10px;font-size:14px;font-weight:800;background:var(--tray);color:var(--ink)}
+.status-bar:empty{display:none}
+.status-bar.ok{background:var(--ok-bg);color:var(--ok)}
+.status-bar.err{background:var(--err-bg);color:var(--err)}
+
+.paste-area{width:100%;min-height:110px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-family:ui-monospace,Consolas,monospace;font-size:13px;resize:vertical;outline:none}
+.paste-area:focus{border-color:var(--accent-warm)}
+
+.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:700px){.demo-grid{grid-template-columns:1fr}}
+.demo-card{text-align:left;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--tray);cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.demo-card:hover{border-color:var(--accent-warm);background:var(--accent-soft)}
+.demo-card b{font-size:15px}
+.demo-card span{font-size:12.5px;color:var(--sub);font-weight:700}
+
+/* Practice & Score Controls */
+.ctrl-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--tray);border:1px solid var(--line)}
+.ctrl-group{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ctrl-lbl{font-size:12.5px;font-weight:800;color:var(--sub);margin-right:2px}
+.ctrl-sep{width:1px;height:22px;background:var(--line);margin:0 3px}
+.bpm-range{width:95px;accent-color:var(--accent-warm);cursor:pointer}
+
+.meta-edit{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meta-title-in{flex:1 1 200px;font-size:19px;font-weight:900;padding:5px 10px;border-radius:10px;border:1.5px solid transparent;background:transparent}
+.meta-title-in:hover,.meta-title-in:focus{border-color:var(--line);background:var(--tray);outline:none}
+
+/* ===== Double-Hand Jianpu Sheet ===== */
+.sheet-paper{background:#fffef9;color:#1d1915;border:1px solid #d9ceb9;border-radius:14px;padding:24px 22px 28px;box-shadow:0 3px 14px rgba(55,42,24,.08);display:flex;flex-direction:column;gap:18px}
+body.dark .sheet-paper{background:#151b29;color:#f1f4fa;border-color:#31394d}
+.sheet-header{text-align:center;display:flex;flex-direction:column;gap:4px;border-bottom:1.5px solid var(--line);padding-bottom:12px}
+.sheet-title{font-size:26px;font-weight:900;letter-spacing:.06em;margin:0}
+.sheet-subtitle{font-size:13.5px;color:var(--sub);font-weight:700}
+.sheet-info-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:15px;font-weight:900}
+.sheet-key-badge{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+.system-row{display:flex;align-items:stretch;gap:0;margin-bottom:4px;page-break-inside:avoid;break-inside:avoid}
+.sys-brace-col{width:28px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;padding:6px 4px 6px 0;border-right:2.5px solid currentColor;margin-right:0}
+.sys-brace-col::before{content:"";position:absolute;right:-1px;top:0;width:8px;height:3px;background:currentColor;border-radius:2px 0 0 2px}
+.sys-brace-col::after{content:"";position:absolute;right:-1px;bottom:0;width:8px;height:3px;background:currentColor;border-radius:2px 0 0 2px}
+.sys-hand-tag{font-size:11.5px;font-weight:900;padding:2px 4px;border-radius:6px;line-height:1.1}
+.sys-hand-tag.rh{color:var(--rh);background:rgba(30,49,104,.1)}
+.sys-hand-tag.lh{color:var(--lh);background:rgba(124,74,29,.12)}
+body.dark .sys-hand-tag.rh{background:rgba(158,197,255,.15)}
+body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
+
+.sys-measures{flex:1;display:grid;grid-template-columns:repeat(var(--mpr,4),minmax(0,1fr));min-width:0}
+.measure-col{border-right:1.8px solid currentColor;display:flex;flex-direction:column;position:relative;min-width:0}
+.measure-col.is-last-measure{border-right:4px double currentColor}
+.measure-num{position:absolute;top:-15px;left:4px;font-size:11px;font-weight:800;color:var(--sub);cursor:pointer;padding:0 4px;border-radius:4px;user-select:none}
+.measure-num:hover{background:var(--accent-soft);color:var(--accent-warm)}
+
+.hand-lane{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;padding:12px 6px 10px;min-height:62px;position:relative;overflow-x:auto;scrollbar-width:none}
+.hand-lane::-webkit-scrollbar{display:none}
+.hand-lane.rh-lane{border-bottom:1px dashed var(--line)}
+.hand-lane.lh-lane{padding-top:11px;padding-bottom:13px}
+.hand-lane.solo-lane{border-bottom:0}
+
+/* Jianpu Event Token */
+.jp-ev{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:3px 3px;border-radius:7px;cursor:pointer;border:1.5px solid transparent;transition:background .12s,border-color .12s;flex:1 1 auto;min-width:0}
+.jp-ev:hover{background:var(--accent-soft);border-color:rgba(180,67,42,.35)}
+.jp-ev.selected{background:var(--accent-soft);border-color:var(--accent-warm)}
+.jp-ev.playing{background:var(--play-bg);border-color:var(--play-border)}
+
+.jp-body{display:inline-flex;align-items:center;gap:1px}
+.jp-core{display:inline-flex;flex-direction:column;align-items:center;position:relative}
+.jp-chord{display:flex;flex-direction:column-reverse;align-items:center;gap:1px}
+.jp-note{position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif}
+.jp-note.is-rh{color:var(--ink)}
+.jp-note.is-lh{color:var(--ink)}
+.jp-hi-dots{height:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;margin-bottom:1px}
+.jp-lo-dots{min-height:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;margin-top:2px}
+.jp-dot{width:3.8px;height:3.8px;border-radius:50%;background:currentColor;display:block}
+.jp-digit-wrap{position:relative;display:inline-flex;align-items:baseline;justify-content:center;padding:0 1px}
+.jp-acc{font-size:calc(var(--note-size) * 0.56);font-weight:900;line-height:1;position:relative;top:calc(var(--note-size) * -0.34);margin-right:-1px;color:var(--accent-warm)}
+.jp-digit{font-size:var(--note-size);font-weight:800;line-height:1;letter-spacing:-.02em}
+.jp-digit.rest{color:var(--sub);font-weight:700}
+
+.jp-underlines{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:2px;min-width:14px}
+.jp-uline{height:1.8px;background:currentColor;width:100%;display:block;border-radius:1px}
+
+.jp-aug-dot{font-size:calc(var(--note-size) * 0.85);font-weight:900;line-height:1;margin-left:1px;align-self:center}
+.jp-dashes{display:inline-flex;align-items:center;gap:5px;margin-left:4px;font-size:calc(var(--note-size) * 0.85);font-weight:800;color:var(--sub)}
+.jp-tie-mark{position:absolute;top:0;right:-4px;font-size:11px;font-weight:900;color:var(--accent-warm);line-height:1}
+.jp-chord-label{position:absolute;top:-2px;left:4px;font-size:11px;font-weight:900;color:var(--accent);white-space:nowrap}
+
+/* Note Editor Bar */
+.editor-panel{background:var(--card);border:2px solid var(--accent-warm);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(64,49,28,.14);display:flex;flex-direction:column;gap:10px}
+.editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.editor-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill-btn{min-width:34px;min-height:34px;padding:4px 9px;border-radius:9px;border:1.5px solid var(--line);background:var(--tray);color:var(--ink);font-size:14px;font-weight:900;cursor:pointer}
+.pill-btn:hover{border-color:var(--accent-warm)}
+.pill-btn.on{background:var(--accent-warm);border-color:var(--accent-warm);color:#fff}
+
+/* Library List */
+.lib-list{display:flex;gap:8px;flex-wrap:wrap}
+.lib-item{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--tray);font-size:13.5px;font-weight:800;cursor:pointer}
+.lib-item.on{border-color:var(--accent-warm);background:var(--accent-soft)}
+.lib-del{border:0;background:transparent;color:var(--sub);cursor:pointer;font-weight:900;padding:0 3px}
+.lib-del:hover{color:var(--err)}
+
+.legend-note{font-size:12.5px;color:var(--sub);font-weight:700;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding-top:6px;border-top:1px dashed var(--line)}
+
+/* Clean A4 Print */
+@media print{
+  @page{size:A4 portrait;margin:12mm 11mm}
+  body{background:#fff!important;color:#000!important}
+  .no-print,#xian-gate,#xian-gate-lock{display:none!important}
+  .wrap{max-width:none;padding:0;margin:0;gap:0}
+  .sheet-paper{border:0!important;box-shadow:none!important;padding:0!important;background:#fff!important;color:#000!important}
+  .system-row{margin-bottom:10px}
+  .measure-num{color:#555!important}
+  .jp-ev{border-color:transparent!important;background:transparent!important}
+  .jp-acc{color:#000!important}
+  .sys-hand-tag{background:transparent!important;color:#333!important;border:1px solid #999}
+  .legend-note{color:#555!important}
+}
+</style>
+</head>
+<body>
+<div id="xian-gate">
+  <form class="xian-gate-card" id="xian-gate-form" autocomplete="off">
+    <h1>轉譜</h1>
+    <p>輸入一次，這台裝置會記住</p>
+    <input id="xian-gate-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="密碼" placeholder="密碼">
+    <button type="submit">進入</button>
+    <div class="xian-gate-err" id="xian-gate-err" role="alert"></div>
+  </form>
+</div>
+<button id="xian-gate-lock" type="button" data-html2canvas-ignore="true" aria-label="鎖定">鎖定</button>
+<script>
+(function(){
+  var HASH="9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1";
+  var SHARE_HASH="2cd7d99d06df9c57fd029799668518128d8d1fe057c64df3983ca8609981bc94";
+  var SHARE_KEY="xian-apps-share-v1:xian-xian-mei-shi";
+  function xianSha256(input){
+    var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes=[];var utf8=unescape(encodeURIComponent(input));
+    for(var i=0;i<utf8.length;i++)bytes.push(utf8.charCodeAt(i)&0xff);
+    var bitLen=bytes.length*8;bytes.push(0x80);
+    while(bytes.length%64!==56)bytes.push(0);
+    for(var i=7;i>=0;i--)bytes.push(Math.floor(bitLen/Math.pow(2,i*8))&0xff);
+    function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+    for(var chunk=0;chunk<bytes.length;chunk+=64){
+      var w=new Array(64);
+      for(var t=0;t<16;t++)w[t]=(bytes[chunk+t*4]<<24)|(bytes[chunk+t*4+1]<<16)|(bytes[chunk+t*4+2]<<8)|bytes[chunk+t*4+3];
+      for(var t=16;t<64;t++){var s0=rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);var s1=rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);w[t]=(w[t-16]+s0+w[t-7]+s1)|0;}
+      var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(var t=0;t<64;t++){var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);var ch=(e&f)^(~e&g);var temp1=(h+S1+ch+K[t]+w[t])|0;var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);var maj=(a&b)^(a&c)^(b&c);var temp2=(S0+maj)|0;h=g;g=f;f=e;e=(d+temp1)|0;d=c;c=b;b=a;a=(temp1+temp2)|0;}
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    return H.map(function(x){return ("00000000"+(x>>>0).toString(16)).slice(-8);}).join("");
+  }
+  function digest(prefix,value){
+    var text=prefix+value;
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){
+      return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+      }).catch(function(){return xianSha256(text);});
+    }
+    return Promise.resolve(xianSha256(text));
+  }
+  var form=document.getElementById("xian-gate-form"),input=document.getElementById("xian-gate-input"),err=document.getElementById("xian-gate-err");
+  if(document.documentElement.classList.contains("xian-gate-locked"))setTimeout(function(){try{input.focus();}catch(e){}},60);
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var value=input.value;
+    Promise.all([digest("xian-apps-gate-v1:",value),digest("xian-apps-share-v1:xian-xian-mei-shi:",value)]).then(function(hexes){
+      if(hexes[0]===HASH){try{localStorage.setItem("xian-apps-gate-v1",HASH);}catch(e){}}
+      else if(hexes[1]===SHARE_HASH){try{localStorage.setItem(SHARE_KEY,SHARE_HASH);}catch(e){}}
+      else{err.textContent="密碼不對，再試一次";input.value="";input.focus();return;}
+      document.documentElement.classList.remove("xian-gate-locked");input.value="";err.textContent="";window.scrollTo(0,0);
+    });
+  });
+  document.getElementById("xian-gate-lock").addEventListener("click",function(){
+    try{localStorage.removeItem("xian-apps-gate-v1");localStorage.removeItem(SHARE_KEY);}catch(e){}
+    document.documentElement.classList.add("xian-gate-locked");input.value="";err.textContent="";
+    setTimeout(function(){try{input.focus();}catch(e){}},60);
+  });
+})();
+</script>
+
+<div class="wrap">
+  <header class="topbar no-print">
+    <div class="brand">
+      <img src="icon-192-v1.png" alt="轉譜">
+      <h1>轉譜</h1>
+      <span class="ver">v1.0</span>
+      <span class="brand-sub">五線譜 ➔ 鋼琴雙手簡譜</span>
+    </div>
+    <div class="top-tools">
+      <button type="button" class="tool-btn primary" id="btnPrint">🖨️ 列印 A4</button>
+      <button type="button" class="tool-btn" id="btnTheme">🌙 深色</button>
+      <a class="tool-btn" href="https://soso20261213.github.io/pppchin/">🏠 回嫻嫻沒事</a>
+    </div>
+  </header>
+
+  <nav class="main-nav no-print" id="inputNav" role="tablist" aria-label="輸入方式切換">
+    <button type="button" class="nav-tab on" data-tab="image" role="tab" aria-selected="true">📷 圖片／PDF 轉譜</button>
+    <button type="button" class="nav-tab" data-tab="file" role="tab" aria-selected="false">🎼 樂譜檔（XML／MIDI）</button>
+    <button type="button" class="nav-tab" data-tab="edit" role="tab" aria-selected="false">✏️ 範例／貼上簡譜</button>
+  </nav>
+
+  <!-- ===== Tab 1：圖片／拍照／PDF 轉雙手簡譜 ===== -->
+  <section class="card no-print" id="paneImage">
+    <div class="card-head">
+      <div>
+        <h2>📷 上傳五線譜圖片／拍照／PDF</h2>
+        <div class="card-sub">支援多頁照片、截圖直接貼上（Ctrl+V）或 PDF 檔，自動辨識成右手＋左手雙行對齊簡譜</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn sm" id="btnToggleApi">⚙️ API Key 設定</button>
+        <button type="button" class="btn sm" id="btnCopyPrompt">📋 複製免 Key 轉譜指令</button>
+      </div>
+    </div>
+
+    <div class="api-box hidden" id="apiBox">
+      <div class="card-sub">填一次自己的免費 Gemini API Key（只存在這台瀏覽器，不經過任何第三方主機），即可在手機／電腦直接看圖轉譜：</div>
+      <div class="api-row">
+        <input type="password" id="apiKeyInput" class="input-field" placeholder="貼上 Gemini API Key（AIza...）" autocomplete="off">
+        <select id="apiModelSelect" class="select-field" aria-label="AI 辨識模型">
+          <option value="gemini-2.5-flash">gemini-2.5-flash（快速省量）</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro（複雜雙手高精度）</option>
+        </select>
+        <button type="button" class="btn primary sm" id="btnSaveApi">儲存設定</button>
+        <a class="btn sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">免費申請 Key ↗</a>
+      </div>
+      <div class="card-sub">沒有 API Key 也沒關係：點上方「📋 複製免 Key 轉譜指令」，連同五線譜圖片貼給任何 AI 對話（包含 Gemini／ChatGPT），再把回傳內容貼到「✏️ 範例／貼上簡譜」就能一鍵排版試聽列印！</div>
+    </div>
+
+    <div class="dropzone" id="imgDropzone" tabindex="0" role="button" aria-label="上傳五線譜圖片或 PDF">
+      <div class="dropzone-icon">🎹📄</div>
+      <div class="dropzone-title">點此選擇五線譜圖片／PDF，或直接拖拉、Ctrl+V 貼上截圖</div>
+      <div class="dropzone-hint">支援 JPG、PNG、WebP、PDF（多頁可一次選取，建議樂譜拍正拍清楚效果最好）</div>
+      <div class="upload-actions">
+        <button type="button" class="btn sm primary" id="btnPickFiles">📁 選擇圖片／PDF</button>
+        <button type="button" class="btn sm" id="btnTakePhoto">📸 手機直接拍照</button>
+      </div>
+      <input type="file" id="imgFileInput" accept="image/*,application/pdf,.pdf" multiple hidden>
+      <input type="file" id="camFileInput" accept="image/*" capture="environment" hidden>
+    </div>
+
+    <div class="file-list hidden" id="uploadFileList"></div>
+
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btnRunAi" disabled>✨ 開始 AI 辨識成雙手簡譜</button>
+      <button type="button" class="btn" id="btnClearFiles">清空已選檔案</button>
+      <label class="ctrl-group" style="margin-left:auto;font-size:13.5px;font-weight:800;color:var(--sub)">
+        補充提示（選填）：
+        <input type="text" id="aiHintInput" class="input-field" style="flex:0 1 240px;min-height:34px;padding:4px 9px;font-size:13.5px" placeholder="例：原調 G 大調、只要前 16 小節…">
+      </label>
+    </div>
+
+    <div class="status-bar" id="aiStatus" role="status"></div>
+  </section>
+
+  <!-- ===== Tab 2：MusicXML / MIDI 100% 精準匯入 ===== -->
+  <section class="card no-print hidden" id="paneFile">
+    <div class="card-head">
+      <div>
+        <h2>🎼 匯入 MusicXML／MIDI 樂譜檔（100% 精準免 API）</h2>
+        <div class="card-sub">完全在本機離線解析，不需網路與 API Key，自動分出鋼琴右手（高音）與左手（低音）</div>
+      </div>
+    </div>
+
+    <div class="dropzone" id="scoreDropzone" tabindex="0" role="button" aria-label="匯入 MusicXML 或 MIDI 檔">
+      <div class="dropzone-icon">🎼</div>
+      <div class="dropzone-title">拖拉或點此選擇 .musicxml、.xml、.mxl、.mid 樂譜檔</div>
+      <div class="dropzone-hint">支援 MuseScore、Sibelius、Finale、GarageBand、Audiveris 匯出的雙手鋼琴檔</div>
+      <div class="upload-actions">
+        <button type="button" class="btn sm primary" id="btnPickScore">📂 選擇樂譜檔</button>
+      </div>
+      <input type="file" id="scoreFileInput" accept=".musicxml,.xml,.mxl,.mid,.midi,application/xml,text/xml,audio/midi" hidden>
+    </div>
+
+    <div class="status-bar" id="fileStatus" role="status"></div>
+  </section>
+
+  <!-- ===== Tab 3：範例曲與貼上簡譜／JSON ===== -->
+  <section class="card no-print hidden" id="paneEdit">
+    <div class="card-head">
+      <div>
+        <h2>✏️ 範例曲試用 ／ 貼上 AI 轉好的簡譜資料</h2>
+        <div class="card-sub">可直接點選內建雙手範例體驗，或把免 API Key 方式產生的 JSON 結果貼在下方立刻排版</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn sm" id="btnCopyPrompt2">📋 複製免 Key 轉譜指令</button>
+      </div>
+    </div>
+
+    <div class="demo-grid" id="demoGrid"></div>
+
+    <label for="pasteScoreInput" style="font-size:13.5px;font-weight:900;color:var(--sub)">貼上 JSON 樂譜資料（或修改目前曲譜原始碼）：</label>
+    <textarea id="pasteScoreInput" class="paste-area" placeholder="把 AI 回傳的 JSON（{ &quot;title&quot;: ..., &quot;measures&quot;: [...] }）貼在這裡，再按「套用並產生雙手簡譜」"></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btnApplyPaste">✅ 套用並產生雙手簡譜</button>
+      <button type="button" class="btn" id="btnLoadCurrentJson">載入目前曲譜原始碼</button>
+      <button type="button" class="btn" id="btnNewBlank">➕ 建立空白雙手譜</button>
+    </div>
+    <div class="status-bar" id="editStatus" role="status"></div>
+  </section>
+
+  <!-- ===== 練琴控制列 & 我的譜庫 ===== -->
+  <section class="card no-print" id="controlCard">
+    <div class="meta-edit">
+      <input type="text" id="scoreTitleInput" class="meta-title-in" aria-label="曲目名稱" placeholder="輸入曲名…">
+      <div class="btn-row">
+        <button type="button" class="btn sm primary" id="btnSaveLib">💾 存到譜庫</button>
+        <button type="button" class="btn sm" id="btnExportJson">匯出備份</button>
+        <button type="button" class="btn sm" id="btnImportJson">匯入還原</button>
+        <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
+      </div>
+    </div>
+
+    <div class="ctrl-strip">
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">唱名</span>
+        <button type="button" class="btn sm on" data-solfege="movable">首調</button>
+        <button type="button" class="btn sm" data-solfege="fixed">固定調(1=C)</button>
+      </div>
+      <div class="ctrl-sep"></div>
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">移調</span>
+        <button type="button" class="btn sm" id="btnTransDown">−1</button>
+        <button type="button" class="btn sm" id="btnTransReset" title="還原原調">原調</button>
+        <button type="button" class="btn sm" id="btnTransUp">+1</button>
+      </div>
+      <div class="ctrl-sep"></div>
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">顯示</span>
+        <button type="button" class="btn sm on" data-handview="both">雙手</button>
+        <button type="button" class="btn sm" data-handview="rh">只看右手</button>
+        <button type="button" class="btn sm" data-handview="lh">只看左手</button>
+      </div>
+      <div class="ctrl-sep"></div>
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">每行小節</span>
+        <button type="button" class="btn sm" data-mpr="2">2</button>
+        <button type="button" class="btn sm" data-mpr="3">3</button>
+        <button type="button" class="btn sm on" data-mpr="4">4</button>
+      </div>
+      <div class="ctrl-sep"></div>
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">字級</span>
+        <button type="button" class="btn sm" data-nsize="18">小</button>
+        <button type="button" class="btn sm on" data-nsize="21">中</button>
+        <button type="button" class="btn sm" data-nsize="25">大</button>
+      </div>
+    </div>
+
+    <div class="ctrl-strip">
+      <div class="ctrl-group">
+        <button type="button" class="btn sm primary" id="btnPlay">▶ 雙手試聽</button>
+        <button type="button" class="btn sm" id="btnStop" disabled>⏹ 停止</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">速度 <b id="bpmLabel">84</b></span>
+        <input type="range" id="bpmSlider" class="bpm-range" min="40" max="180" step="2" value="84" aria-label="播放速度 BPM">
+      </div>
+      <div class="ctrl-sep"></div>
+      <div class="ctrl-group">
+        <button type="button" class="btn sm on" id="btnMuteRh">🔊 右手</button>
+        <button type="button" class="btn sm on" id="btnMuteLh">🔊 左手</button>
+        <button type="button" class="btn sm" id="btnMetro">⏱ 節拍器</button>
+      </div>
+      <div class="ctrl-group" style="margin-left:auto">
+        <button type="button" class="btn sm" id="btnAddMeasure">＋ 新增小節</button>
+      </div>
+    </div>
+
+    <div class="lib-list hidden" id="libList"></div>
+  </section>
+
+  <!-- ===== 點選音符校對編輯列 ===== -->
+  <section class="editor-panel no-print hidden" id="noteEditor" aria-label="音符校對編輯器">
+    <div class="editor-head">
+      <div>
+        <b id="edTitle">編輯音符</b>
+        <span class="card-sub" id="edSub" style="margin-left:8px"></span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn sm" id="edPreviewSound">🔊 試聽此音</button>
+        <button type="button" class="btn sm" id="edClose">完成 ✕</button>
+      </div>
+    </div>
+    <div class="editor-row" id="edChordBar"></div>
+    <div class="editor-row">
+      <span class="ctrl-lbl">音高</span>
+      <button type="button" class="pill-btn" data-ed-deg="0">0 休止</button>
+      <button type="button" class="pill-btn" data-ed-deg="1">1</button>
+      <button type="button" class="pill-btn" data-ed-deg="2">2</button>
+      <button type="button" class="pill-btn" data-ed-deg="3">3</button>
+      <button type="button" class="pill-btn" data-ed-deg="4">4</button>
+      <button type="button" class="pill-btn" data-ed-deg="5">5</button>
+      <button type="button" class="pill-btn" data-ed-deg="6">6</button>
+      <button type="button" class="pill-btn" data-ed-deg="7">7</button>
+      <div class="ctrl-sep"></div>
+      <span class="ctrl-lbl">升降</span>
+      <button type="button" class="pill-btn" data-ed-acc="0">還原</button>
+      <button type="button" class="pill-btn" data-ed-acc="1"># 升</button>
+      <button type="button" class="pill-btn" data-ed-acc="-1">b 降</button>
+    </div>
+    <div class="editor-row">
+      <span class="ctrl-lbl">八度</span>
+      <button type="button" class="pill-btn" data-ed-oct="-2">低二 (..)</button>
+      <button type="button" class="pill-btn" data-ed-oct="-1">低一 (.)</button>
+      <button type="button" class="pill-btn" data-ed-oct="0">中音</button>
+      <button type="button" class="pill-btn" data-ed-oct="1">高一 (·)</button>
+      <button type="button" class="pill-btn" data-ed-oct="2">高二 (··)</button>
+      <div class="ctrl-sep"></div>
+      <span class="ctrl-lbl">拍數</span>
+      <button type="button" class="pill-btn" data-ed-dur="4">4拍</button>
+      <button type="button" class="pill-btn" data-ed-dur="3">3拍</button>
+      <button type="button" class="pill-btn" data-ed-dur="2">2拍</button>
+      <button type="button" class="pill-btn" data-ed-dur="1.5">1.5拍</button>
+      <button type="button" class="pill-btn" data-ed-dur="1">1拍</button>
+      <button type="button" class="pill-btn" data-ed-dur="0.5">半拍</button>
+      <button type="button" class="pill-btn" data-ed-dur="0.25">¼拍</button>
+    </div>
+    <div class="editor-row">
+      <button type="button" class="btn sm" id="edToggleTie">⌒ 延音線</button>
+      <button type="button" class="btn sm" id="edAddChordNote">＋ 加和弦音</button>
+      <button type="button" class="btn sm" id="edDelChordNote">－ 刪和弦音</button>
+      <button type="button" class="btn sm" id="edInsertBefore">⇤ 前面插音</button>
+      <button type="button" class="btn sm" id="edInsertAfter">⇥ 後面插音</button>
+      <button type="button" class="btn sm" id="edDelEvent" style="color:var(--err)">🗑 刪除此音</button>
+      <button type="button" class="btn sm" id="edDelMeasure" style="margin-left:auto;color:var(--err)">刪除此小節</button>
+    </div>
+  </section>
+
+  <!-- ===== 雙手簡譜顯示與列印區 ===== -->
+  <article class="sheet-paper" id="sheetPaper" aria-label="雙手簡譜樂譜區">
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="sheetTitle">小星星（雙手示範）</h2>
+      <div class="sheet-subtitle" id="sheetSubtitle">點擊任一音符即可校對修改；點擊小節編號可從該小節開始試聽</div>
+      <div class="sheet-info-row">
+        <div class="sheet-key-badge">
+          <span id="sheetKeyText">1 = C</span>
+          <span id="sheetTimeText">4/4</span>
+          <span id="sheetBpmText">♩ = 96</span>
+        </div>
+        <div id="sheetHandModeText" style="font-size:13.5px;color:var(--sub)">鋼琴雙手簡譜（右高音／左低音）</div>
+      </div>
+    </div>
+    <div id="sheetBody"></div>
+    <div class="legend-note">
+      <span>● 上方點 = 高八度　下方點 = 低八度</span>
+      <span>● 底線 1 條 = 半拍（八分）　2 條 = ¼ 拍（十六分）</span>
+      <span>● 右側「-」= 延長 1 拍　「·」= 附點（加長一半）　「0」= 休止符</span>
+    </div>
+  </article>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE_API   = "xian-zhuanpu-api-v1";
+  var STORE_PREFS = "xian-zhuanpu-prefs-v1";
+  var STORE_LIB   = "xian-zhuanpu-lib-v1";
+  var STORE_CUR   = "xian-zhuanpu-cur-v1";
+
+  var KEY_DEFS = [
+    { name: "C",  pc: 0,  preferFlat: false },
+    { name: "Db", pc: 1,  preferFlat: true  },
+    { name: "D",  pc: 2,  preferFlat: false },
+    { name: "Eb", pc: 3,  preferFlat: true  },
+    { name: "E",  pc: 4,  preferFlat: false },
+    { name: "F",  pc: 5,  preferFlat: true  },
+    { name: "F#", pc: 6,  preferFlat: false },
+    { name: "G",  pc: 7,  preferFlat: false },
+    { name: "Ab", pc: 8,  preferFlat: true  },
+    { name: "A",  pc: 9,  preferFlat: false },
+    { name: "Bb", pc: 10, preferFlat: true  },
+    { name: "B",  pc: 11, preferFlat: false }
+  ];
+  var FIFTHS_TO_KEY = {
+    "-7":"B", "-6":"F#", "-5":"Db", "-4":"Ab", "-3":"Eb", "-2":"Bb", "-1":"F",
+    "0":"C", "1":"G", "2":"D", "3":"A", "4":"E", "5":"B", "6":"F#", "7":"Db"
+  };
+  var KEY_NAME_MAP = {
+    "C":0, "C#":1, "DB":1, "D":2, "D#":3, "EB":3, "E":4, "F":5,
+    "F#":6, "GB":6, "G":7, "G#":8, "AB":8, "A":9, "A#":10, "BB":10, "B":11,
+    "AM":0, "EM":7, "BM":2, "F#M":9, "C#M":4, "DM":5, "GM":10, "CM":3, "FM":8
+  };
+  var MAJOR_OFFSETS = [0, 2, 4, 5, 7, 9, 11]; // deg 1..7
+
+  var SHARP_MAP = [
+    {deg:1,acc:0},{deg:1,acc:1},{deg:2,acc:0},{deg:2,acc:1},{deg:3,acc:0},
+    {deg:4,acc:0},{deg:4,acc:1},{deg:5,acc:0},{deg:5,acc:1},{deg:6,acc:0},{deg:6,acc:1},{deg:7,acc:0}
+  ];
+  var FLAT_MAP = [
+    {deg:1,acc:0},{deg:2,acc:-1},{deg:2,acc:0},{deg:3,acc:-1},{deg:3,acc:0},
+    {deg:4,acc:0},{deg:5,acc:-1},{deg:5,acc:0},{deg:6,acc:-1},{deg:6,acc:0},{deg:7,acc:-1},{deg:7,acc:0}
+  ];
+
+  // ===== 內建示範曲（預設即為光良《童話》雙手完整譜） =====
+  var DEMOS = [
+    {
+      id: "demo-tonghua",
+      title: "童話（光良・雙手完整版）",
+      subtitle: "鋼琴譜之家 By 彩華・C 大調 4/4 拍（由五線譜雙手轉譯，點音符可隨時微調）",
+      key: "C",
+      timeSig: "4/4",
+      bpm: 72,
+      measures: [
+        { num:1,  rh:[{m:[],b:2},{m:[],b:1},{m:[],b:0.5},{m:[67,76],b:0.5}], lh:[{m:[],b:4}] },
+        { num:2,  rh:[{m:[67,76],b:0.25},{m:[67,76],b:0.75},{m:[69,77],b:0.5},{m:[69,77],b:0.5,tie:true},{m:[67,76],b:0.5},{m:[],b:0.5},{m:[67,74],b:0.5},{m:[65,72],b:0.5}], lh:[{m:[],b:0.5},{m:[53],b:0.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[55],b:0.5},{m:[62],b:0.5},{m:[59,65],b:0.5},{m:[62],b:0.5}] },
+        { num:3,  rh:[{m:[64,67],b:0.75},{m:[67],b:0.25},{m:[67],b:1},{m:[],b:1},{m:[67],b:1}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:0.5},{m:[55],b:0.5},{m:[60,64,67],b:2}] },
+        { num:4,  rh:[{m:[64],b:1.5},{m:[64],b:0.5,tie:true},{m:[64],b:0.5},{m:[64],b:0.5},{m:[69],b:0.5},{m:[67],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[67],b:0.5},{m:[64],b:1.5}] },
+        { num:5,  rh:[{m:[72],b:1},{m:[67],b:1},{m:[],b:0.5},{m:[67],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[52],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5}] },
+        { num:6,  rh:[{m:[71],b:1},{m:[65],b:1},{m:[],b:0.5},{m:[64],b:0.5},{m:[69],b:0.5},{m:[67],b:0.5}], lh:[{m:[41],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5}] },
+        { num:7,  rh:[{m:[72],b:1.5},{m:[71],b:0.5},{m:[71],b:0.5},{m:[69],b:0.5},{m:[67],b:0.5},{m:[67],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5},{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5}] },
+        { num:8,  rh:[{m:[67],b:1},{m:[67],b:0.5},{m:[],b:0.5},{m:[67],b:0.5},{m:[67],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5}] },
+        { num:9,  rh:[{m:[71],b:1},{m:[67],b:1},{m:[],b:0.5},{m:[64],b:0.5},{m:[69],b:0.75},{m:[67],b:0.25}], lh:[{m:[52],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5},{m:[64,67],b:0.5},{m:[59],b:0.5}] },
+        { num:10, rh:[{m:[72],b:1},{m:[71],b:1},{m:[71],b:0.5,tie:true},{m:[67],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[41],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5}] },
+        { num:11, rh:[{m:[67],b:1},{m:[],b:0.5},{m:[67],b:0.5},{m:[67],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5},{m:[79],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5}] },
+        { num:12, rh:[{m:[79],b:2},{m:[67,69],b:0.5},{m:[76],b:0.5},{m:[74],b:0.5},{m:[77],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[67],b:1.5},{m:[],b:0.5}] },
+        { num:13, rh:[{m:[79],b:0.5},{m:[77],b:0.5},{m:[76],b:1},{m:[76],b:0.5,tie:true},{m:[76],b:0.5},{m:[76],b:0.5},{m:[72],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[59],b:0.5},{m:[64],b:0.5},{m:[59],b:0.5},{m:[57],b:0.5},{m:[59],b:0.5}] },
+        { num:14, rh:[{m:[74],b:0.5},{m:[72],b:0.5},{m:[72],b:0.5},{m:[71],b:0.25},{m:[72],b:0.25},{m:[72],b:0.5},{m:[],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[50],b:0.5},{m:[57],b:0.5},{m:[62],b:0.5},{m:[65],b:0.5},{m:[69],b:0.5},{m:[65],b:0.5},{m:[62],b:0.5},{m:[65],b:0.5}] },
+        { num:15, rh:[{m:[77],b:1.5},{m:[67],b:0.5},{m:[79],b:0.5},{m:[77],b:0.5},{m:[76],b:0.5},{m:[74],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:0.5},{m:[59],b:0.5},{m:[62],b:2}] },
+        { num:16, rh:[{m:[76],b:1.5},{m:[],b:0.5},{m:[76],b:0.5},{m:[76],b:0.5},{m:[79],b:1}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[],b:2}] },
+        { num:17, rh:[{m:[79],b:0.5},{m:[77],b:0.5},{m:[77],b:1},{m:[77],b:0.5,tie:true},{m:[77],b:0.5},{m:[81],b:1}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[59],b:0.5},{m:[64],b:0.5},{m:[59],b:0.5},{m:[57],b:0.5},{m:[59],b:0.5}] },
+        { num:18, rh:[{m:[81],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5},{m:[83],b:0.5},{m:[81],b:0.5,tie:true},{m:[81],b:0.5},{m:[76],b:0.25},{m:[74],b:0.25},{m:[72],b:0.5}], lh:[{m:[50],b:0.5},{m:[57],b:0.5},{m:[62],b:0.5},{m:[65],b:0.5},{m:[69],b:0.5},{m:[65],b:0.5},{m:[62],b:0.5},{m:[65],b:0.5}] },
+        { num:19, rh:[{m:[81],b:1.5},{m:[81],b:0.5},{m:[81],b:0.5},{m:[79],b:0.5},{m:[79],b:0.5},{m:[79],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:0.5},{m:[59],b:0.5},{m:[62],b:1},{m:[65],b:0.5},{m:[62],b:0.5}] },
+        { num:20, rh:[{m:[79],b:2,tie:true},{m:[79],b:0.5},{m:[69],b:0.5},{m:[79],b:0.5},{m:[77],b:0.5}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:0.5},{m:[59],b:0.25},{m:[62],b:0.25},{m:[65,67],b:1},{m:[59,62,65],b:1}] },
+        { num:21, rh:[{m:[76],b:1},{m:[76],b:0.5},{m:[77],b:0.5},{m:[76],b:1},{m:[76],b:0.5},{m:[77],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[59,64],b:0.5},{m:[55],b:0.5}] },
+        { num:22, rh:[{m:[79],b:0.5},{m:[81],b:0.5},{m:[79],b:0.5},{m:[77],b:0.25},{m:[76],b:0.25},{m:[76],b:0.5},{m:[76],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[57,60],b:0.5},{m:[52],b:0.5},{m:[57,60],b:0.5},{m:[52],b:0.5},{m:[57,60],b:0.5},{m:[52],b:0.5}] },
+        { num:23, rh:[{m:[84],b:1},{m:[84],b:0.75},{m:[84],b:0.25},{m:[83],b:0.5},{m:[79],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5}], lh:[{m:[41],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5}] },
+        { num:24, rh:[{m:[79],b:1},{m:[],b:1},{m:[],b:0.5},{m:[76],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5},{m:[60,64],b:0.5},{m:[55],b:0.5}] },
+        { num:25, rh:[{m:[84],b:1},{m:[84],b:0.75},{m:[84],b:0.25},{m:[83],b:0.5},{m:[79],b:0.5},{m:[79],b:0.5},{m:[81],b:0.5}], lh:[{m:[41],b:0.5},{m:[48],b:0.5},{m:[53,57],b:0.5},{m:[48],b:0.5},{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59],b:0.5},{m:[50],b:0.5}] },
+        { num:26, rh:[{m:[79],b:0.5},{m:[81],b:0.5},{m:[79],b:0.5},{m:[77],b:0.5},{m:[76],b:1},{m:[77],b:0.5},{m:[79],b:0.5}], lh:[{m:[40],b:0.5},{m:[47],b:0.5},{m:[],b:0.5},{m:[56,59,64],b:0.5},{m:[45],b:0.5},{m:[52],b:0.5},{m:[57,60,64],b:0.5},{m:[52],b:0.5}] },
+        { num:27, rh:[{m:[74],b:1},{m:[74],b:0.5},{m:[77],b:0.5},{m:[77],b:1},{m:[76],b:1}], lh:[{m:[38],b:0.5},{m:[45],b:0.5},{m:[50,53,57],b:0.5},{m:[45],b:0.5},{m:[43],b:0.5},{m:[50],b:0.5},{m:[55,59,62],b:0.5},{m:[50],b:0.5}] },
+        { num:28, rh:[{m:[72],b:1.5},{m:[67],b:0.25},{m:[72],b:0.25},{m:[72],b:1.5},{m:[],b:0.5}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[60],b:1},{m:[],b:2}] }
+      ]
+    },
+    {
+      id: "demo-twinkle",
+      title: "小星星（雙手阿爾貝提伴奏）",
+      subtitle: "莫札特主題・雙手入門範例",
+      key: "C",
+      timeSig: "4/4",
+      bpm: 96,
+      measures: [
+        { num:1, rh:[{m:[60],b:1},{m:[60],b:1},{m:[67],b:1},{m:[67],b:1}], lh:[{m:[48],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[55],b:0.5},{m:[48],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[55],b:0.5}] },
+        { num:2, rh:[{m:[69],b:1},{m:[69],b:1},{m:[67],b:2}],               lh:[{m:[48],b:0.5},{m:[57],b:0.5},{m:[53],b:0.5},{m:[57],b:0.5},{m:[48],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[55],b:0.5}] },
+        { num:3, rh:[{m:[65],b:1},{m:[65],b:1},{m:[64],b:1},{m:[64],b:1}], lh:[{m:[47],b:0.5},{m:[55],b:0.5},{m:[53],b:0.5},{m:[55],b:0.5},{m:[48],b:0.5},{m:[55],b:0.5},{m:[52],b:0.5},{m:[55],b:0.5}] },
+        { num:4, rh:[{m:[62],b:1},{m:[62],b:1},{m:[60],b:2}],               lh:[{m:[43],b:0.5},{m:[53],b:0.5},{m:[50],b:0.5},{m:[53],b:0.5},{m:[48,52,55],b:2}] },
+        { num:5, rh:[{m:[67],b:1},{m:[67],b:1},{m:[65],b:1},{m:[65],b:1}], lh:[{m:[48,52],b:2},{m:[47,53],b:2}] },
+        { num:6, rh:[{m:[64],b:1},{m:[64],b:1},{m:[62],b:2}],               lh:[{m:[48,52],b:2},{m:[43,50,55],b:2}] },
+        { num:7, rh:[{m:[67],b:1},{m:[67],b:1},{m:[65],b:1},{m:[65],b:1}], lh:[{m:[48,52],b:2},{m:[45,53],b:2}] },
+        { num:8, rh:[{m:[64],b:1},{m:[64],b:1},{m:[62],b:2}],               lh:[{m:[48,52],b:2},{m:[43,47,55],b:2}] }
+      ]
+    },
+    {
+      id: "demo-canon",
+      title: "卡農 Canon in D（雙手精簡版）",
+      subtitle: "帕海貝爾・D 大調雙手對齊範例（可試切換首調／固定調）",
+      key: "D",
+      timeSig: "4/4",
+      bpm: 76,
+      measures: [
+        { num:1, rh:[{m:[78],b:2},{m:[76],b:2}], lh:[{m:[50],b:0.5},{m:[57],b:0.5},{m:[62],b:1},{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:1}] },
+        { num:2, rh:[{m:[74],b:2},{m:[73],b:2}], lh:[{m:[47],b:0.5},{m:[54],b:0.5},{m:[59],b:1},{m:[42],b:0.5},{m:[49],b:0.5},{m:[54],b:1}] },
+        { num:3, rh:[{m:[71],b:2},{m:[69],b:2}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:1},{m:[38],b:0.5},{m:[45],b:0.5},{m:[50],b:1}] },
+        { num:4, rh:[{m:[71],b:2},{m:[73],b:2}], lh:[{m:[43],b:0.5},{m:[50],b:0.5},{m:[55],b:1},{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:1}] },
+        { num:5, rh:[{m:[74,78],b:1},{m:[78],b:0.5},{m:[79],b:0.5},{m:[76,73],b:1},{m:[76],b:0.5},{m:[78],b:0.5}], lh:[{m:[50],b:1},{m:[57],b:1},{m:[45],b:1},{m:[52],b:1}] },
+        { num:6, rh:[{m:[74],b:1},{m:[71],b:0.5},{m:[74],b:0.5},{m:[73],b:1},{m:[69],b:1}],                         lh:[{m:[47],b:1},{m:[54],b:1},{m:[42],b:1},{m:[49],b:1}] },
+        { num:7, rh:[{m:[71],b:1},{m:[67],b:0.5},{m:[71],b:0.5},{m:[69],b:1},{m:[66],b:1}],                         lh:[{m:[43],b:1},{m:[50],b:1},{m:[38],b:1},{m:[45],b:1}] },
+        { num:8, rh:[{m:[71],b:1},{m:[74],b:1},{m:[73,76],b:2}],                                                    lh:[{m:[43],b:1},{m:[50],b:1},{m:[45,52,57],b:2}] }
+      ]
+    },
+    {
+      id: "demo-elise",
+      title: "給愛麗絲 Für Elise（主題雙手）",
+      subtitle: "貝多芬・3/8 轉 3/4 清晰閱讀版",
+      key: "C",
+      timeSig: "3/4",
+      bpm: 112,
+      measures: [
+        { num:1, rh:[{m:[],b:2},{m:[76],b:0.5},{m:[75],b:0.5}], lh:[{m:[],b:3}] },
+        { num:2, rh:[{m:[76],b:0.5},{m:[75],b:0.5},{m:[76],b:0.5},{m:[71],b:0.5},{m:[74],b:0.5},{m:[72],b:0.5}], lh:[{m:[],b:3}] },
+        { num:3, rh:[{m:[69],b:1.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[69],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:0.5},{m:[],b:1.5}] },
+        { num:4, rh:[{m:[71],b:1.5},{m:[64],b:0.5},{m:[68],b:0.5},{m:[71],b:0.5}], lh:[{m:[40],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[],b:1.5}] },
+        { num:5, rh:[{m:[72],b:1.5},{m:[64],b:0.5},{m:[76],b:0.5},{m:[75],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:0.5},{m:[],b:1.5}] },
+        { num:6, rh:[{m:[76],b:0.5},{m:[75],b:0.5},{m:[76],b:0.5},{m:[71],b:0.5},{m:[74],b:0.5},{m:[72],b:0.5}], lh:[{m:[],b:3}] },
+        { num:7, rh:[{m:[69],b:1.5},{m:[60],b:0.5},{m:[64],b:0.5},{m:[69],b:0.5}], lh:[{m:[45],b:0.5},{m:[52],b:0.5},{m:[57],b:0.5},{m:[],b:1.5}] },
+        { num:8, rh:[{m:[71],b:1.5},{m:[64],b:0.5},{m:[72],b:0.5},{m:[71],b:0.5}], lh:[{m:[40],b:0.5},{m:[52],b:0.5},{m:[56],b:0.5},{m:[],b:1.5}] }
+      ]
+    }
+  ];
+
+  var AI_PROMPT_TEXT = [
+    "請你扮演專業鋼琴樂譜辨識專家，仔細閱讀我附上的五線譜圖片或 PDF（鋼琴雙手大譜表：上方高音譜號為右手 rh，下方低音譜號為左手 lh），精準轉換成以下 JSON 格式。",
+    "",
+    "嚴格規則：",
+    "1. 只回傳純 JSON，不要加任何前言、結語或註解。",
+    "2. 每個音符以標準 MIDI 音高數字表示：中央 C (C4) = 60，D4=62，E4=64，F4=65，G4=67，A4=69，B4=71，C5=72，C3=48，C2=36。",
+    "3. 一定要同時考量「調號」與「小節內臨時升降記號」來換算成實際 MIDI 音高。",
+    "4. 每個事件格式：{\"m\":[60,64], \"b\":1, \"tie\":false}",
+    "   - m：同時按下的 MIDI 音高陣列（單音寫 [67]，和弦寫 [48,52,55]，休止符寫 []）。",
+    "   - b：拍數（以四分音符為 1 拍：全音符=4、附點二分=3、二分=2、附點四分=1.5、四分=1、附點八分=0.75、八分=0.5、十六分=0.25）。",
+    "   - tie：若與前一個同音高延音線相連則為 true，否則省略。",
+    "5. 每一小節的 rh 與 lh 各自總拍數需盡量符合拍號（例如 4/4 拍每小節共 4 拍）。",
+    "",
+    "JSON 結構範例：",
+    "{",
+    "  \"title\": \"曲名（若圖中看不出請寫 未命名樂譜）\",",
+    "  \"subtitle\": \"作曲家或備註（可空字串）\",",
+    "  \"key\": \"C\",",
+    "  \"timeSig\": \"4/4\",",
+    "  \"bpm\": 90,",
+    "  \"measures\": [",
+    "    {",
+    "      \"num\": 1,",
+    "      \"rh\": [{\"m\":[60],\"b\":1}, {\"m\":[64],\"b\":1}, {\"m\":[67],\"b\":2}],",
+    "      \"lh\": [{\"m\":[48,55],\"b\":2}, {\"m\":[52,55],\"b\":2}]",
+    "    }",
+    "  ]",
+    "}"
+  ].join("\n");
+
+  // ===== State =====
+  var prefs = {
+    theme: "light",
+    solfege: "movable",
+    transpose: 0,
+    handView: "both",
+    mpr: 4,
+    noteSize: 21,
+    muteRh: false,
+    muteLh: false,
+    metro: false
+  };
+  try {
+    var sp = JSON.parse(localStorage.getItem(STORE_PREFS) || "null");
+    if (sp && typeof sp === "object") Object.assign(prefs, sp);
+  } catch (e) {}
+
+  var apiCfg = { key: "", model: "gemini-2.5-flash" };
+  try {
+    var sa = JSON.parse(localStorage.getItem(STORE_API) || "null");
+    if (sa && typeof sa === "object") {
+      if (typeof sa.key === "string") apiCfg.key = sa.key;
+      if (typeof sa.model === "string") apiCfg.model = sa.model;
+    }
+  } catch (e) {}
+
+  var library = [];
+  try {
+    var sl = JSON.parse(localStorage.getItem(STORE_LIB) || "[]");
+    if (Array.isArray(sl)) library = sl;
+  } catch (e) {}
+
+  var currentScore = null;
+  try {
+    var sc = JSON.parse(localStorage.getItem(STORE_CUR) || "null");
+    if (sc && Array.isArray(sc.measures) && sc.measures.length) currentScore = normalizeScore(sc);
+  } catch (e) {}
+  if (!currentScore) currentScore = deepClone(DEMOS[0]);
+
+  var uploadedFiles = []; // { name, type, size, base64, previewUrl }
+  var selectedEv = null;  // { mi, hand, ei, chordIdx }
+  var playing = { active: false, timers: [], ctx: null };
+
+  // ===== Utils =====
+  function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function savePrefs() { try { localStorage.setItem(STORE_PREFS, JSON.stringify(prefs)); } catch (e) {} }
+  function saveApiCfg() { try { localStorage.setItem(STORE_API, JSON.stringify(apiCfg)); } catch (e) {} }
+  function saveLib() { try { localStorage.setItem(STORE_LIB, JSON.stringify(library)); } catch (e) {} }
+  function saveCur() { try { localStorage.setItem(STORE_CUR, JSON.stringify(currentScore)); } catch (e) {} }
+
+  function setStatus(id, msg, kind) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "status-bar" + (kind ? " " + kind : "");
+  }
+
+  function parseKeyPc(keyStr) {
+    var s = String(keyStr || "C").trim().toUpperCase().replace(/^1\s*=\s*/, "").replace(/MAJOR|MAJ|大調/g, "").trim();
+    if (KEY_NAME_MAP[s] != null) return KEY_NAME_MAP[s];
+    if (KEY_NAME_MAP[s.slice(0,2)] != null) return KEY_NAME_MAP[s.slice(0,2)];
+    if (KEY_NAME_MAP[s.slice(0,1)] != null) return KEY_NAME_MAP[s.slice(0,1)];
+    return 0;
+  }
+
+  function getKeyDefByPc(pc) {
+    var p = ((pc % 12) + 12) % 12;
+    return KEY_DEFS[p] || KEY_DEFS[0];
+  }
+
+  function parseTimeSig(ts) {
+    var m = String(ts || "4/4").match(/(\d+)\s*\/\s*(\d+)/);
+    var num = m ? Math.max(1, parseInt(m[1], 10)) : 4;
+    var den = m ? Math.max(1, parseInt(m[2], 10)) : 4;
+    var beatsPerMeasure = num * (4 / den);
+    return { num: num, den: den, beats: beatsPerMeasure, text: num + "/" + den };
+  }
+
+  function normalizeEvent(ev) {
+    if (!ev || typeof ev !== "object") return { m: [], b: 1 };
+    var arr = [];
+    if (Array.isArray(ev.m)) {
+      arr = ev.m.map(function(n) { return Math.round(Number(n)); }).filter(function(n) { return isFinite(n) && n >= 21 && n <= 108; });
+    } else if (typeof ev.midi === "number" && isFinite(ev.midi)) {
+      arr = [Math.round(ev.midi)];
+    } else if (Array.isArray(ev.notes)) {
+      arr = ev.notes.map(noteNameToMidi).filter(function(n) { return n != null; });
+    }
+    arr.sort(function(a, b) { return a - b; });
+    // dedup
+    var uniq = [];
+    arr.forEach(function(x) { if (uniq.indexOf(x) < 0) uniq.push(x); });
+    var b = Number(ev.b != null ? ev.b : (ev.beats != null ? ev.beats : 1));
+    if (!isFinite(b) || b <= 0) b = 1;
+    b = Math.round(b * 100) / 100;
+    var out = { m: uniq, b: b };
+    if (ev.tie) out.tie = true;
+    if (ev.chord) out.chord = String(ev.chord);
+    return out;
+  }
+
+  function noteNameToMidi(name) {
+    if (typeof name === "number" && isFinite(name)) return Math.round(name);
+    var m = String(name || "").trim().match(/^([A-Ga-g])([#b♯♭]?)(-?\d)$/);
+    if (!m) return null;
+    var base = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[m[1].toUpperCase()];
+    var acc = (m[2] === "#" || m[2] === "♯") ? 1 : (m[2] === "b" || m[2] === "♭") ? -1 : 0;
+    var oct = parseInt(m[3], 10);
+    return (oct + 1) * 12 + base + acc;
+  }
+
+  function normalizeScore(raw) {
+    var ts = parseTimeSig(raw.timeSig || raw.time || "4/4");
+    var keyPc = parseKeyPc(raw.key || "C");
+    var bpm = Number(raw.bpm || raw.tempo || 88);
+    if (!isFinite(bpm) || bpm < 30 || bpm > 240) bpm = 88;
+    var measures = Array.isArray(raw.measures) ? raw.measures.map(function(ms, idx) {
+      var rh = Array.isArray(ms.rh) ? ms.rh.map(normalizeEvent) : [];
+      var lh = Array.isArray(ms.lh) ? ms.lh.map(normalizeEvent) : [];
+      if (!rh.length) rh = [{ m: [], b: ts.beats }];
+      if (!lh.length) lh = [{ m: [], b: ts.beats }];
+      return { num: idx + 1, rh: rh, lh: lh };
+    }) : [{ num: 1, rh: [{ m: [], b: ts.beats }], lh: [{ m: [], b: ts.beats }] }];
+
+    return {
+      id: raw.id || ("sc-" + Date.now()),
+      title: String(raw.title || "未命名樂譜").trim() || "未命名樂譜",
+      subtitle: String(raw.subtitle || "").trim(),
+      key: getKeyDefByPc(keyPc).name,
+      timeSig: ts.text,
+      bpm: Math.round(bpm),
+      measures: measures
+    };
+  }
+
+  // ===== Midi <-> Jianpu Conversion =====
+  function getEffectiveKey() {
+    var origPc = parseKeyPc(currentScore.key);
+    var playPc = ((origPc + prefs.transpose) % 12 + 12) % 12;
+    var keyDef = getKeyDefByPc(playPc);
+    if (prefs.solfege === "fixed") {
+      return { tonicPc: 0, label: "1 = C（固定調，原調 " + keyDef.name + "）", preferFlat: keyDef.preferFlat, transpose: prefs.transpose };
+    }
+    return { tonicPc: playPc, label: "1 = " + keyDef.name + (prefs.transpose ? "（移調 " + (prefs.transpose > 0 ? "+" : "") + prefs.transpose + "）" : ""), preferFlat: keyDef.preferFlat, transpose: prefs.transpose };
+  }
+
+  function midiToJianpu(midi, tonicPc, preferFlat) {
+    // Reference tonic in octave 4: 60 + tonicPc (e.g. C4=60, G4=67, F4=65)
+    // Wait: for keys A(9), Bb(10), B(11), middle tonic is closer at 57/58/59 (octave 3) or 60+tonicPc?
+    // Standard Taiwanese Jianpu uses tonic closest to C4: for pc >= 9 (A, Bb, B), tonic=57..59 keeps melody centered in middle register without excess low dots!
+    var baseTonic = tonicPc >= 9 ? (48 + tonicPc) : (60 + tonicPc);
+    var rel = midi - baseTonic;
+    var oct = Math.floor(rel / 12);
+    var semi = ((rel % 12) + 12) % 12;
+    var info = (preferFlat ? FLAT_MAP : SHARP_MAP)[semi];
+    return { deg: info.deg, acc: info.acc, oct: oct };
+  }
+
+  function jianpuToMidi(deg, acc, oct, tonicPc) {
+    var baseTonic = tonicPc >= 9 ? (48 + tonicPc) : (60 + tonicPc);
+    var semi = MAJOR_OFFSETS[Math.max(0, Math.min(6, deg - 1))] + (acc || 0);
+    return Math.max(21, Math.min(108, baseTonic + oct * 12 + semi));
+  }
+
+  function describeDuration(b) {
+    // Returns { underlines: 0|1|2|3, dot: bool, dashes: int }
+    var eps = 0.06;
+    if (Math.abs(b - 4) < eps)    return { underlines: 0, dot: false, dashes: 3 };
+    if (Math.abs(b - 3.5) < eps)  return { underlines: 0, dot: true,  dashes: 2 };
+    if (Math.abs(b - 3) < eps)    return { underlines: 0, dot: false, dashes: 2 };
+    if (Math.abs(b - 2.5) < eps)  return { underlines: 0, dot: false, dashes: 1, extra: "·" };
+    if (Math.abs(b - 2) < eps)    return { underlines: 0, dot: false, dashes: 1 };
+    if (Math.abs(b - 1.5) < eps)  return { underlines: 0, dot: true,  dashes: 0 };
+    if (Math.abs(b - 1) < eps)    return { underlines: 0, dot: false, dashes: 0 };
+    if (Math.abs(b - 0.75) < eps) return { underlines: 1, dot: true,  dashes: 0 };
+    if (Math.abs(b - 0.5) < eps)  return { underlines: 1, dot: false, dashes: 0 };
+    if (Math.abs(b - 0.375) < eps)return { underlines: 2, dot: true,  dashes: 0 };
+    if (Math.abs(b - 0.25) < eps) return { underlines: 2, dot: false, dashes: 0 };
+    if (b < 0.25)                 return { underlines: 3, dot: false, dashes: 0 };
+    if (b > 4)                    return { underlines: 0, dot: false, dashes: Math.min(5, Math.round(b) - 1) };
+    if (b > 1.25 && b < 1.8)      return { underlines: 0, dot: true,  dashes: 0 };
+    if (b > 0.6 && b < 0.9)       return { underlines: 1, dot: true,  dashes: 0 };
+    if (b > 0.3 && b < 0.6)       return { underlines: 1, dot: false, dashes: 0 };
+    return { underlines: 0, dot: false, dashes: 0 };
+  }
+
+  // ===== Render Sheet =====
+  function renderNoteHtml(jp, hand) {
+    var hi = jp.oct > 0 ? Math.min(2, jp.oct) : 0;
+    var lo = jp.oct < 0 ? Math.min(2, -jp.oct) : 0;
+    var hiHtml = "";
+    for (var i = 0; i < hi; i++) hiHtml += '<span class="jp-dot"></span>';
+    var accHtml = jp.acc === 1 ? '<span class="jp-acc">#</span>' : (jp.acc === -1 ? '<span class="jp-acc">b</span>' : '');
+    return { hiHtml: hiHtml, accHtml: accHtml, loCount: lo, deg: jp.deg };
+  }
+
+  function renderEventHtml(ev, mi, hand, ei, effKey) {
+    var dur = describeDuration(ev.b);
+    var isSel = selectedEv && selectedEv.mi === mi && selectedEv.hand === hand && selectedEv.ei === ei;
+    var uHtml = "";
+    if (dur.underlines > 0) {
+      uHtml = '<span class="jp-underlines">';
+      for (var u = 0; u < dur.underlines; u++) uHtml += '<span class="jp-uline"></span>';
+      uHtml += '</span>';
+    }
+
+    var coreHtml = "";
+    if (!ev.m || !ev.m.length) {
+      // Rest
+      coreHtml = '<span class="jp-core">' +
+        '<span class="jp-note">' +
+          '<span class="jp-hi-dots"></span>' +
+          '<span class="jp-digit-wrap"><span class="jp-digit rest">0</span></span>' +
+        '</span>' +
+        uHtml +
+        '<span class="jp-lo-dots"></span>' +
+      '</span>';
+    } else if (ev.m.length === 1) {
+      var jp = midiToJianpu(ev.m[0] + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
+      var nh = renderNoteHtml(jp, hand);
+      var loHtml = "";
+      for (var l = 0; l < nh.loCount; l++) loHtml += '<span class="jp-dot"></span>';
+      coreHtml = '<span class="jp-core">' +
+        '<span class="jp-note">' +
+          '<span class="jp-hi-dots">' + nh.hiHtml + '</span>' +
+          '<span class="jp-digit-wrap">' + nh.accHtml + '<span class="jp-digit">' + nh.deg + '</span></span>' +
+        '</span>' +
+        uHtml +
+        '<span class="jp-lo-dots">' + loHtml + '</span>' +
+      '</span>';
+    } else {
+      // Chord stacked vertically (lowest at bottom, highest at top)
+      var items = ev.m.map(function(mid) {
+        var jp2 = midiToJianpu(mid + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
+        var nh2 = renderNoteHtml(jp2, hand);
+        var lo2 = "";
+        for (var k = 0; k < nh2.loCount; k++) lo2 += '<span class="jp-dot"></span>';
+        return '<span class="jp-note">' +
+          (nh2.hiHtml ? '<span class="jp-hi-dots">' + nh2.hiHtml + '</span>' : '') +
+          '<span class="jp-digit-wrap">' + nh2.accHtml + '<span class="jp-digit">' + nh2.deg + '</span></span>' +
+          (lo2 ? '<span class="jp-lo-dots" style="min-height:0">' + lo2 + '</span>' : '') +
+        '</span>';
+      }).join("");
+      coreHtml = '<span class="jp-core"><span class="jp-chord">' + items + '</span>' + uHtml + '</span>';
+    }
+
+    var dotHtml = dur.dot ? '<span class="jp-aug-dot">·</span>' : '';
+    var dashHtml = "";
+    if (dur.dashes > 0) {
+      var ds = [];
+      for (var d = 0; d < dur.dashes; d++) ds.push("<span>-</span>");
+      dashHtml = '<span class="jp-dashes">' + ds.join("") + '</span>';
+    }
+    var tieHtml = ev.tie ? '<span class="jp-tie-mark" title="延音線">⌒</span>' : '';
+    var chordLbl = (hand === "rh" && ev.chord) ? '<span class="jp-chord-label">' + esc(ev.chord) + '</span>' : '';
+
+    return '<span class="jp-ev' + (isSel ? ' selected' : '') + '" data-mi="' + mi + '" data-hand="' + hand + '" data-ei="' + ei + '" style="flex-grow:' + Math.max(0.4, ev.b) + '">' +
+      chordLbl + tieHtml +
+      '<span class="jp-body">' + coreHtml + dotHtml + dashHtml + '</span>' +
+    '</span>';
+  }
+
+  function renderSheet() {
+    document.documentElement.style.setProperty("--note-size", prefs.noteSize + "px");
+    var effKey = getEffectiveKey();
+    var ts = parseTimeSig(currentScore.timeSig);
+
+    document.getElementById("scoreTitleInput").value = currentScore.title;
+    document.getElementById("sheetTitle").textContent = currentScore.title;
+    document.getElementById("sheetSubtitle").textContent = currentScore.subtitle || "點擊任一音符即可校對修改；點小節編號可從該小節開始試聽";
+    document.getElementById("sheetKeyText").textContent = effKey.label;
+    document.getElementById("sheetTimeText").textContent = ts.text;
+    document.getElementById("sheetBpmText").textContent = "♩ = " + currentScore.bpm;
+    document.getElementById("bpmSlider").value = currentScore.bpm;
+    document.getElementById("bpmLabel").textContent = currentScore.bpm;
+
+    var modeTxt = prefs.handView === "rh" ? "只看右手（高音）" : prefs.handView === "lh" ? "只看左手（低音）" : "鋼琴雙手簡譜（右高音／左低音）";
+    document.getElementById("sheetHandModeText").textContent = modeTxt;
+
+    var mpr = prefs.mpr;
+    if (window.innerWidth < 560 && mpr > 2) mpr = 2;
+
+    var measures = currentScore.measures || [];
+    var html = "";
+    for (var start = 0; start < measures.length; start += mpr) {
+      var slice = measures.slice(start, start + mpr);
+      var cols = "";
+      for (var k = 0; k < slice.length; k++) {
+        var mi = start + k;
+        var ms = slice[k];
+        var isLast = (mi === measures.length - 1);
+        var rhHtml = ms.rh.map(function(ev, ei) { return renderEventHtml(ev, mi, "rh", ei, effKey); }).join("");
+        var lhHtml = ms.lh.map(function(ev, ei) { return renderEventHtml(ev, mi, "lh", ei, effKey); }).join("");
+
+        var lanes = "";
+        if (prefs.handView !== "lh") {
+          lanes += '<div class="hand-lane rh-lane' + (prefs.handView === "rh" ? ' solo-lane' : '') + '">' + rhHtml + '</div>';
+        }
+        if (prefs.handView !== "rh") {
+          lanes += '<div class="hand-lane lh-lane' + (prefs.handView === "lh" ? ' solo-lane' : '') + '">' + lhHtml + '</div>';
+        }
+        cols += '<div class="measure-col' + (isLast ? ' is-last-measure' : '') + '">' +
+          '<span class="measure-num" data-play-from="' + mi + '" title="從第 ' + (mi + 1) + ' 小節開始試聽">' + (mi + 1) + '</span>' +
+          lanes +
+        '</div>';
+      }
+
+      var braceTags = "";
+      if (prefs.handView === "both") {
+        braceTags = '<span class="sys-hand-tag rh">右</span><span class="sys-hand-tag lh">左</span>';
+      } else if (prefs.handView === "rh") {
+        braceTags = '<span class="sys-hand-tag rh">右</span>';
+      } else {
+        braceTags = '<span class="sys-hand-tag lh">左</span>';
+      }
+
+      html += '<div class="system-row" style="--mpr:' + slice.length + '">' +
+        '<div class="sys-brace-col">' + braceTags + '</div>' +
+        '<div class="sys-measures">' + cols + '</div>' +
+      '</div>';
+    }
+    document.getElementById("sheetBody").innerHTML = html;
+    syncControlButtons();
+    saveCur();
+  }
+
+  function syncControlButtons() {
+    document.querySelectorAll("[data-solfege]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-solfege") === prefs.solfege); });
+    document.querySelectorAll("[data-handview]").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-handview") === prefs.handView); });
+    document.querySelectorAll("[data-mpr]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-mpr")) === prefs.mpr); });
+    document.querySelectorAll("[data-nsize]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-nsize")) === prefs.noteSize); });
+    var trBtn = document.getElementById("btnTransReset");
+    if (trBtn) {
+      trBtn.textContent = prefs.transpose === 0 ? "原調" : ((prefs.transpose > 0 ? "+" : "") + prefs.transpose + " 半音");
+      trBtn.classList.toggle("on", prefs.transpose !== 0);
+    }
+    document.getElementById("btnMuteRh").classList.toggle("on", !prefs.muteRh);
+    document.getElementById("btnMuteRh").textContent = prefs.muteRh ? "🔇 右手" : "🔊 右手";
+    document.getElementById("btnMuteLh").classList.toggle("on", !prefs.muteLh);
+    document.getElementById("btnMuteLh").textContent = prefs.muteLh ? "🔇 左手" : "🔊 左手";
+    document.getElementById("btnMetro").classList.toggle("on", prefs.metro);
+  }
+
+  // ===== Web Audio Piano Synthesizer =====
+  function ensureAudioCtx() {
+    if (!playing.ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) playing.ctx = new AC();
+    }
+    if (playing.ctx && playing.ctx.state === "suspended") playing.ctx.resume();
+    return playing.ctx;
+  }
+
+  function playPianoNote(midi, durSec, gainScale, startTime) {
+    var ctx = ensureAudioCtx();
+    if (!ctx) return;
+    var now = startTime != null ? startTime : ctx.currentTime;
+    var freq = 440 * Math.pow(2, (midi - 69) / 12);
+    var master = ctx.createGain();
+    var vol = Math.min(0.28, Math.max(0.05, (gainScale || 0.18)));
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(vol, now + 0.012);
+    master.gain.exponentialRampToValueAtTime(vol * 0.45, now + Math.min(0.25, durSec * 0.6));
+    master.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.18, durSec + 0.14));
+    master.connect(ctx.destination);
+
+    // Warm piano-like partials (fundamental + 2nd + 3rd harmonic)
+    var osc1 = ctx.createOscillator();
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(freq, now);
+
+    var osc2 = ctx.createOscillator();
+    var g2 = ctx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    g2.gain.setValueAtTime(0.32, now);
+
+    var osc3 = ctx.createOscillator();
+    var g3 = ctx.createGain();
+    osc3.type = "sine";
+    osc3.frequency.setValueAtTime(freq * 3, now);
+    g3.gain.setValueAtTime(0.10, now);
+
+    osc1.connect(master);
+    osc2.connect(g2); g2.connect(master);
+    osc3.connect(g3); g3.connect(master);
+
+    var stopAt = now + Math.max(0.2, durSec + 0.18);
+    osc1.start(now); osc2.start(now); osc3.start(now);
+    osc1.stop(stopAt); osc2.stop(stopAt); osc3.stop(stopAt);
+  }
+
+  function playClick(accent, startTime) {
+    var ctx = ensureAudioCtx();
+    if (!ctx) return;
+    var now = startTime != null ? startTime : ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(accent ? 1200 : 880, now);
+    g.gain.setValueAtTime(accent ? 0.14 : 0.07, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.05);
+  }
+
+  function stopPlayback() {
+    playing.active = false;
+    playing.timers.forEach(function(t) { clearTimeout(t); });
+    playing.timers = [];
+    document.querySelectorAll(".jp-ev.playing").forEach(function(el) { el.classList.remove("playing"); });
+    document.getElementById("btnPlay").disabled = false;
+    document.getElementById("btnPlay").textContent = "▶ 雙手試聽";
+    document.getElementById("btnStop").disabled = true;
+  }
+
+  function startPlayback(fromMeasure) {
+    stopPlayback();
+    var ctx = ensureAudioCtx();
+    if (!ctx) return;
+    playing.active = true;
+    document.getElementById("btnPlay").disabled = true;
+    document.getElementById("btnPlay").textContent = "♪ 播放中…";
+    document.getElementById("btnStop").disabled = false;
+
+    var secPerBeat = 60 / (currentScore.bpm || 88);
+    var ts = parseTimeSig(currentScore.timeSig);
+    var baseTime = ctx.currentTime + 0.08;
+    var curBeatOffset = 0;
+    var startIdx = Math.max(0, fromMeasure || 0);
+
+    for (var mi = startIdx; mi < currentScore.measures.length; mi++) {
+      var ms = currentScore.measures[mi];
+      var rhSum = ms.rh.reduce(function(a, e) { return a + e.b; }, 0);
+      var lhSum = ms.lh.reduce(function(a, e) { return a + e.b; }, 0);
+      var mBeats = Math.max(rhSum, lhSum, ts.beats);
+
+      // Metronome
+      if (prefs.metro) {
+        var wholeBeats = Math.ceil(mBeats);
+        for (var mb = 0; mb < wholeBeats; mb++) {
+          playClick(mb === 0, baseTime + (curBeatOffset + mb) * secPerBeat);
+        }
+      }
+
+      // Schedule both hands
+      ["rh", "lh"].forEach(function(hand) {
+        var muted = (hand === "rh" && prefs.muteRh) || (hand === "lh" && prefs.muteLh);
+        var bOff = 0;
+        ms[hand].forEach(function(ev, ei) {
+          var evStartSec = baseTime + (curBeatOffset + bOff) * secPerBeat;
+          var evDurSec = Math.max(0.12, ev.b * secPerBeat * 0.94);
+          var delayMs = Math.max(0, (evStartSec - ctx.currentTime) * 1000);
+          var endMs = delayMs + Math.max(90, ev.b * secPerBeat * 920);
+
+          if (!muted && !ev.tie && ev.m && ev.m.length) {
+            var gainPerNote = (hand === "rh" ? 0.20 : 0.14) / Math.sqrt(ev.m.length);
+            ev.m.forEach(function(mid) {
+              playPianoNote(mid + prefs.transpose, evDurSec, gainPerNote, evStartSec);
+            });
+          }
+
+          (function(mIdx, hName, eIdx) {
+            var t1 = setTimeout(function() {
+              if (!playing.active) return;
+              var el = document.querySelector('.jp-ev[data-mi="' + mIdx + '"][data-hand="' + hName + '"][data-ei="' + eIdx + '"]');
+              if (el) el.classList.add("playing");
+            }, delayMs);
+            var t2 = setTimeout(function() {
+              var el = document.querySelector('.jp-ev[data-mi="' + mIdx + '"][data-hand="' + hName + '"][data-ei="' + eIdx + '"]');
+              if (el) el.classList.remove("playing");
+            }, endMs);
+            playing.timers.push(t1, t2);
+          })(mi, hand, ei);
+
+          bOff += ev.b;
+        });
+      });
+
+      curBeatOffset += mBeats;
+    }
+
+    var finishTimer = setTimeout(function() { stopPlayback(); }, (curBeatOffset * secPerBeat + 0.35) * 1000);
+    playing.timers.push(finishTimer);
+  }
+
+  // ===== Note Editor =====
+  function openEditor(mi, hand, ei) {
+    var ms = currentScore.measures[mi];
+    if (!ms || !ms[hand] || !ms[hand][ei]) return;
+    selectedEv = { mi: mi, hand: hand, ei: ei, chordIdx: 0 };
+    renderSheet();
+    refreshEditorUI();
+    var ed = document.getElementById("noteEditor");
+    ed.classList.remove("hidden");
+    ed.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function closeEditor() {
+    selectedEv = null;
+    document.getElementById("noteEditor").classList.add("hidden");
+    renderSheet();
+  }
+
+  function getSelectedEvent() {
+    if (!selectedEv) return null;
+    var ms = currentScore.measures[selectedEv.mi];
+    if (!ms || !ms[selectedEv.hand]) return null;
+    return ms[selectedEv.hand][selectedEv.ei] || null;
+  }
+
+  function refreshEditorUI() {
+    var ev = getSelectedEvent();
+    if (!ev) { closeEditor(); return; }
+    var effKey = getEffectiveKey();
+    var handName = selectedEv.hand === "rh" ? "右手（高音）" : "左手（低音）";
+    document.getElementById("edTitle").textContent = "第 " + (selectedEv.mi + 1) + " 小節・" + handName + " 第 " + (selectedEv.ei + 1) + " 音";
+    document.getElementById("edSub").textContent = ev.m.length > 1 ? "和弦（" + ev.m.length + " 個音）" : (ev.m.length === 1 ? "單音" : "休止符");
+
+    // Chord note selector
+    var chordBar = document.getElementById("edChordBar");
+    if (ev.m.length > 1) {
+      if (selectedEv.chordIdx >= ev.m.length) selectedEv.chordIdx = ev.m.length - 1;
+      chordBar.classList.remove("hidden");
+      chordBar.innerHTML = '<span class="ctrl-lbl">選擇和弦內音</span>' + ev.m.map(function(mid, idx) {
+        var jp = midiToJianpu(mid + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
+        var acc = jp.acc === 1 ? "#" : jp.acc === -1 ? "b" : "";
+        var oct = jp.oct > 0 ? "↑".repeat(jp.oct) : jp.oct < 0 ? "↓".repeat(-jp.oct) : "";
+        return '<button type="button" class="pill-btn' + (idx === selectedEv.chordIdx ? ' on' : '') + '" data-ed-cidx="' + idx + '">' + acc + jp.deg + oct + '</button>';
+      }).join("");
+    } else {
+      selectedEv.chordIdx = 0;
+      chordBar.classList.add("hidden");
+      chordBar.innerHTML = "";
+    }
+
+    var curMidi = ev.m.length ? ev.m[selectedEv.chordIdx] : null;
+    var curJp = curMidi != null ? midiToJianpu(curMidi + effKey.transpose, effKey.tonicPc, effKey.preferFlat) : { deg: 0, acc: 0, oct: 0 };
+
+    document.querySelectorAll("[data-ed-deg]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-ed-deg")) === curJp.deg); });
+    document.querySelectorAll("[data-ed-acc]").forEach(function(b) { b.classList.toggle("on", curMidi != null && Number(b.getAttribute("data-ed-acc")) === curJp.acc); });
+    document.querySelectorAll("[data-ed-oct]").forEach(function(b) { b.classList.toggle("on", curMidi != null && Number(b.getAttribute("data-ed-oct")) === curJp.oct); });
+    document.querySelectorAll("[data-ed-dur]").forEach(function(b) { b.classList.toggle("on", Math.abs(Number(b.getAttribute("data-ed-dur")) - ev.b) < 0.04); });
+    document.getElementById("edToggleTie").classList.toggle("on", !!ev.tie);
+    document.getElementById("edDelChordNote").disabled = ev.m.length <= 1;
+  }
+
+  function updateSelectedNotePitch(newDeg, newAcc, newOct) {
+    var ev = getSelectedEvent();
+    if (!ev) return;
+    if (newDeg === 0) {
+      ev.m = [];
+      renderSheet(); refreshEditorUI();
+      return;
+    }
+    var effKey = getEffectiveKey();
+    var curMidi = ev.m.length ? ev.m[selectedEv.chordIdx] : (selectedEv.hand === "rh" ? 60 : 48);
+    var curJp = midiToJianpu(curMidi + effKey.transpose, effKey.tonicPc, effKey.preferFlat);
+    var deg = newDeg != null ? newDeg : (curJp.deg || 1);
+    var acc = newAcc != null ? newAcc : curJp.acc;
+    var oct = newOct != null ? newOct : (ev.m.length ? curJp.oct : (selectedEv.hand === "rh" ? 0 : -1));
+    var targetPlayMidi = jianpuToMidi(deg, acc, oct, effKey.tonicPc);
+    var storedMidi = Math.max(21, Math.min(108, targetPlayMidi - effKey.transpose));
+    if (!ev.m.length) {
+      ev.m = [storedMidi];
+      selectedEv.chordIdx = 0;
+    } else {
+      ev.m[selectedEv.chordIdx] = storedMidi;
+      ev.m.sort(function(a, b) { return a - b; });
+      selectedEv.chordIdx = Math.max(0, ev.m.indexOf(storedMidi));
+    }
+    playPianoNote(targetPlayMidi, 0.45, 0.2);
+    renderSheet();
+    refreshEditorUI();
+  }
+
+  // ===== Gemini AI Image/PDF Recognition =====
+  function handleUploadFiles(files) {
+    var arr = Array.prototype.slice.call(files || []);
+    if (!arr.length) return;
+    arr.forEach(function(f) {
+      if (!f.type.startsWith("image/") && f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) return;
+      var reader = new FileReader();
+      reader.onload = function() {
+        var dataUrl = String(reader.result || "");
+        var comma = dataUrl.indexOf(",");
+        var b64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+        var mime = f.type || (/\.pdf$/i.test(f.name) ? "application/pdf" : "image/png");
+        uploadedFiles.push({
+          name: f.name || ("截圖-" + (uploadedFiles.length + 1) + ".png"),
+          type: mime,
+          size: f.size,
+          base64: b64,
+          previewUrl: mime.startsWith("image/") ? dataUrl : null
+        });
+        renderUploadList();
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
+  function renderUploadList() {
+    var box = document.getElementById("uploadFileList");
+    var runBtn = document.getElementById("btnRunAi");
+    if (!uploadedFiles.length) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      runBtn.disabled = true;
+      return;
+    }
+    box.classList.remove("hidden");
+    runBtn.disabled = false;
+    box.innerHTML = uploadedFiles.map(function(f, idx) {
+      var thumb = f.previewUrl ? '<img src="' + f.previewUrl + '" alt="">' : '<div class="pdf-ico">PDF</div>';
+      var kb = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
+      return '<div class="file-chip">' + thumb +
+        '<div class="file-chip-info"><span class="file-chip-name" title="' + esc(f.name) + '">' + esc(f.name) + '</span><span class="file-chip-size">' + kb + '</span></div>' +
+        '<button type="button" class="file-chip-del" data-fdel="' + idx + '" aria-label="移除">✕</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  function extractJsonFromText(text) {
+    var clean = String(text || "").trim();
+    var fence = clean.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) clean = fence[1].trim();
+    var first = clean.indexOf("{");
+    var last = clean.lastIndexOf("}");
+    if (first >= 0 && last > first) clean = clean.slice(first, last + 1);
+    return JSON.parse(clean);
+  }
+
+  function runAiRecognition() {
+    if (!uploadedFiles.length) {
+      setStatus("aiStatus", "請先選擇或貼上五線譜圖片／PDF。", "err");
+      return;
+    }
+    if (!apiCfg.key.trim()) {
+      document.getElementById("apiBox").classList.remove("hidden");
+      document.getElementById("apiKeyInput").focus();
+      setStatus("aiStatus", "尚未填入 Gemini API Key。請先填好免費 Key 並儲存，或點「📋 複製免 Key 轉譜指令」搭配任何 AI 使用！", "err");
+      return;
+    }
+
+    var btn = document.getElementById("btnRunAi");
+    btn.disabled = true;
+    setStatus("aiStatus", "AI 正在仔細判讀五線譜右手與左手音符（約 10～25 秒）…", "");
+
+    var hint = (document.getElementById("aiHintInput").value || "").trim();
+    var prompt = AI_PROMPT_TEXT + (hint ? ("\n\n使用者補充說明：" + hint) : "");
+
+    var parts = [{ text: prompt }];
+    uploadedFiles.forEach(function(f) {
+      parts.push({ inline_data: { mime_type: f.type, data: f.base64 } });
+    });
+
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(apiCfg.model || "gemini-2.5-flash") + ":generateContent?key=" + encodeURIComponent(apiCfg.key.trim());
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: parts }],
+        generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
+      })
+    })
+    .then(function(r) {
+      return r.json().then(function(j) {
+        if (!r.ok) {
+          var msg = (j && j.error && j.error.message) ? j.error.message : ("HTTP " + r.status);
+          throw new Error(msg);
+        }
+        return j;
+      });
+    })
+    .then(function(j) {
+      var cand = j && j.candidates && j.candidates[0];
+      var text = cand && cand.content && cand.content.parts && cand.content.parts.map(function(p) { return p.text || ""; }).join("\n");
+      if (!text) throw new Error("AI 沒有回傳辨識內容，請確認圖片清晰度後重試");
+      var parsed = extractJsonFromText(text);
+      currentScore = normalizeScore(parsed);
+      prefs.transpose = 0;
+      selectedEv = null;
+      document.getElementById("noteEditor").classList.add("hidden");
+      renderSheet();
+      setStatus("aiStatus", "✅ 轉換完成！共辨識 " + currentScore.measures.length + " 小節雙手簡譜。可先按「▶ 雙手試聽」檢查，有個別音想微調直接點音符即可修改！", "ok");
+      document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+    })
+    .catch(function(err) {
+      setStatus("aiStatus", "辨識失敗：" + (err && err.message ? err.message : "連線異常，請檢查 API Key 或圖片大小"), "err");
+    })
+    .finally(function() {
+      btn.disabled = !uploadedFiles.length;
+    });
+  }
+
+  // ===== Pure-Frontend MusicXML (.xml / .musicxml / .mxl) Parser =====
+  async function extractMxlToXmlString(arrayBuf) {
+    // Minimal ZIP central-directory / local-header reader using native DecompressionStream('deflate-raw')
+    var bytes = new Uint8Array(arrayBuf);
+    var dv = new DataView(arrayBuf);
+    var files = {};
+    var pos = 0;
+    while (pos + 30 < bytes.length) {
+      if (dv.getUint32(pos, true) !== 0x04034b50) break;
+      var method = dv.getUint16(pos + 8, true);
+      var compSize = dv.getUint32(pos + 18, true);
+      var nameLen = dv.getUint16(pos + 26, true);
+      var extraLen = dv.getUint16(pos + 28, true);
+      var name = new TextDecoder("utf-8").decode(bytes.subarray(pos + 30, pos + 30 + nameLen));
+      var dataStart = pos + 30 + nameLen + extraLen;
+      if (compSize === 0 && (dv.getUint16(pos + 6, true) & 0x08)) {
+        // Fallback: scan for next local header or central directory
+        var nextPos = dataStart;
+        while (nextPos + 4 < bytes.length) {
+          var sig = dv.getUint32(nextPos, true);
+          if (sig === 0x04034b50 || sig === 0x02014b50 || sig === 0x08074b50) break;
+          nextPos++;
+        }
+        compSize = nextPos - dataStart;
+      }
+      var compData = bytes.subarray(dataStart, dataStart + compSize);
+      var rawBytes = null;
+      if (method === 0) {
+        rawBytes = compData;
+      } else if (method === 8 && typeof DecompressionStream === "function") {
+        var ds = new DecompressionStream("deflate-raw");
+        var w = ds.writable.getWriter();
+        w.write(compData);
+        w.close();
+        var resBuf = await new Response(ds.readable).arrayBuffer();
+        rawBytes = new Uint8Array(resBuf);
+      }
+      if (rawBytes) files[name] = new TextDecoder("utf-8").decode(rawBytes);
+      pos = dataStart + compSize;
+      if (pos + 4 <= bytes.length && dv.getUint32(pos, true) === 0x08074b50) pos += 16;
+    }
+    var xmlKey = Object.keys(files).find(function(k) { return /\.xml$|\.musicxml$/i.test(k) && k.indexOf("META-INF") < 0; });
+    if (!xmlKey) throw new Error("無法從 .mxl 壓縮檔找到 MusicXML 樂譜檔");
+    return files[xmlKey];
+  }
+
+  function parseMusicXML(xmlText, fallbackTitle) {
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(xmlText, "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("MusicXML 格式解析失敗");
+
+    var title = (doc.querySelector("work-title") && doc.querySelector("work-title").textContent.trim()) ||
+                (doc.querySelector("movement-title") && doc.querySelector("movement-title").textContent.trim()) ||
+                fallbackTitle || "匯入樂譜";
+    var composer = doc.querySelector('creator[type="composer"]');
+    var subtitle = composer ? composer.textContent.trim() : "";
+
+    var fifthsEl = doc.querySelector("key > fifths");
+    var fifths = fifthsEl ? String(parseInt(fifthsEl.textContent, 10) || 0) : "0";
+    var keyName = FIFTHS_TO_KEY[fifths] || "C";
+
+    var beatsEl = doc.querySelector("time > beats");
+    var beatTypeEl = doc.querySelector("time > beat-type");
+    var timeSig = (beatsEl && beatTypeEl) ? (beatsEl.textContent.trim() + "/" + beatTypeEl.textContent.trim()) : "4/4";
+
+    var soundEl = doc.querySelector("sound[tempo]");
+    var bpm = soundEl ? Math.round(Number(soundEl.getAttribute("tempo")) || 88) : 88;
+
+    var parts = Array.prototype.slice.call(doc.querySelectorAll("part"));
+    if (!parts.length) throw new Error("樂譜中找不到任何聲部");
+
+    // Detect if Part 1 has 2 staves (Grand Staff) or if there are 2 separate parts (RH + LH)
+    var p1Measures = Array.prototype.slice.call(parts[0].querySelectorAll(":scope > measure"));
+    var hasMultiStaff = !!parts[0].querySelector("staves") && Number(parts[0].querySelector("staves").textContent) >= 2;
+    var useTwoParts = !hasMultiStaff && parts.length >= 2;
+
+    var stepMap = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+    var divisions = 1;
+
+    function extractMeasureVoices(measureEl, targetStaff) {
+      var divEl = measureEl.querySelector("attributes > divisions");
+      if (divEl && Number(divEl.textContent) > 0) divisions = Number(divEl.textContent);
+
+      var events = [];
+      var cursor = 0;
+      var lastStart = 0;
+      var children = Array.prototype.slice.call(measureEl.children);
+      children.forEach(function(node) {
+        var tag = node.tagName.toLowerCase();
+        if (tag === "backup") {
+          var durB = Number((node.querySelector("duration") || {}).textContent || 0);
+          cursor = Math.max(0, cursor - durB);
+          return;
+        }
+        if (tag === "forward") {
+          var durF = Number((node.querySelector("duration") || {}).textContent || 0);
+          cursor += durF;
+          return;
+        }
+        if (tag !== "note") return;
+        if (node.querySelector("grace")) return;
+        var staffNum = Number((node.querySelector("staff") || {}).textContent || 1);
+        var isChord = !!node.querySelector("chord");
+        var dur = Number((node.querySelector("duration") || {}).textContent || 0);
+        var startTick = isChord ? lastStart : cursor;
+        if (!isChord) {
+          lastStart = cursor;
+          cursor += dur;
+        }
+        if (targetStaff != null && staffNum !== targetStaff) return;
+
+        var isRest = !!node.querySelector("rest");
+        var midi = null;
+        if (!isRest) {
+          var pEl = node.querySelector("pitch");
+          if (pEl) {
+            var st = (pEl.querySelector("step") || {}).textContent || "C";
+            var alt = Number((pEl.querySelector("alter") || {}).textContent || 0);
+            var oct = Number((pEl.querySelector("octave") || {}).textContent || 4);
+            midi = (oct + 1) * 12 + (stepMap[st.toUpperCase()] || 0) + alt;
+          }
+        }
+        var tieStop = !!node.querySelector('tie[type="stop"]');
+        events.push({ start: startTick, dur: dur, midi: midi, tie: tieStop });
+      });
+
+      // Group by start tick into sequential events
+      var byStart = {};
+      events.forEach(function(ev) {
+        if (!byStart[ev.start]) byStart[ev.start] = { start: ev.start, dur: ev.dur, m: [], tie: ev.tie };
+        if (ev.midi != null) byStart[ev.start].m.push(ev.midi);
+        if (ev.dur > 0 && (!byStart[ev.start].dur || ev.dur < byStart[ev.start].dur)) byStart[ev.start].dur = ev.dur;
+      });
+      var sorted = Object.keys(byStart).map(Number).sort(function(a, b) { return a - b; }).map(function(k) {
+        var g = byStart[k];
+        var beats = Math.max(0.25, Math.round((g.dur / divisions) * 4) / 4);
+        return normalizeEvent({ m: g.m, b: beats, tie: g.tie && g.m.length > 0 });
+      });
+      return sorted;
+    }
+
+    var tsInfo = parseTimeSig(timeSig);
+    var outMeasures = [];
+    for (var i = 0; i < p1Measures.length; i++) {
+      var rh, lh;
+      if (hasMultiStaff) {
+        rh = extractMeasureVoices(p1Measures[i], 1);
+        lh = extractMeasureVoices(p1Measures[i], 2);
+      } else if (useTwoParts) {
+        var p2m = parts[1].querySelectorAll(":scope > measure")[i];
+        rh = extractMeasureVoices(p1Measures[i], null);
+        lh = p2m ? extractMeasureVoices(p2m, null) : [{ m: [], b: tsInfo.beats }];
+      } else {
+        // Single staff -> split by middle C (60)
+        var all = extractMeasureVoices(p1Measures[i], null);
+        rh = all.map(function(e) { return { m: e.m.filter(function(x) { return x >= 60; }), b: e.b, tie: e.tie }; });
+        lh = all.map(function(e) { return { m: e.m.filter(function(x) { return x < 60; }), b: e.b, tie: e.tie }; });
+      }
+      outMeasures.push({
+        num: i + 1,
+        rh: rh.length ? rh : [{ m: [], b: tsInfo.beats }],
+        lh: lh.length ? lh : [{ m: [], b: tsInfo.beats }]
+      });
+    }
+
+    return normalizeScore({ title: title, subtitle: subtitle, key: keyName, timeSig: timeSig, bpm: bpm, measures: outMeasures });
+  }
+
+  // ===== Pure-Frontend Standard MIDI (.mid) Parser =====
+  function parseMidiFile(arrayBuf, fallbackTitle) {
+    var dv = new DataView(arrayBuf);
+    var pos = 0;
+    function readStr(n) {
+      var s = "";
+      for (var i = 0; i < n; i++) s += String.fromCharCode(dv.getUint8(pos++));
+      return s;
+    }
+    function readVLQ() {
+      var val = 0, b = 0;
+      do { b = dv.getUint8(pos++); val = (val << 7) | (b & 0x7f); } while (b & 0x80);
+      return val;
+    }
+    if (readStr(4) !== "MThd") throw new Error("不是有效的 MIDI 檔案");
+    var hdrLen = dv.getUint32(pos); pos += 4;
+    var format = dv.getUint16(pos); pos += 2;
+    var numTracks = dv.getUint16(pos); pos += 2;
+    var tpq = dv.getUint16(pos); pos += 2;
+    if (hdrLen > 6) pos += (hdrLen - 6);
+
+    var bpm = 90, tsNum = 4, tsDen = 4, keyName = "C";
+    var tracksNotes = [];
+
+    for (var t = 0; t < numTracks; t++) {
+      if (pos + 8 > dv.byteLength) break;
+      if (readStr(4) !== "MTrk") break;
+      var trkLen = dv.getUint32(pos); pos += 4;
+      var trkEnd = pos + trkLen;
+      var tick = 0, runningStatus = 0;
+      var active = {}, notes = [];
+
+      while (pos < trkEnd) {
+        tick += readVLQ();
+        var st = dv.getUint8(pos);
+        if (st & 0x80) { runningStatus = st; pos++; } else { st = runningStatus; }
+
+        if (st === 0xff) {
+          var metaType = dv.getUint8(pos++);
+          var mLen = readVLQ();
+          if (metaType === 0x51 && mLen === 3) {
+            var us = (dv.getUint8(pos) << 16) | (dv.getUint8(pos + 1) << 8) | dv.getUint8(pos + 2);
+            if (us > 0) bpm = Math.round(60000000 / us);
+          } else if (metaType === 0x58 && mLen >= 2) {
+            tsNum = dv.getUint8(pos);
+            tsDen = Math.pow(2, dv.getUint8(pos + 1));
+          } else if (metaType === 0x59 && mLen >= 1) {
+            var sf = dv.getInt8(pos);
+            keyName = FIFTHS_TO_KEY[String(sf)] || "C";
+          }
+          pos += mLen;
+        } else if (st === 0xf0 || st === 0xf7) {
+          var sLen = readVLQ(); pos += sLen;
+        } else {
+          var cmd = st & 0xf0;
+          if (cmd === 0x90 || cmd === 0x80) {
+            var note = dv.getUint8(pos++);
+            var vel = dv.getUint8(pos++);
+            if (cmd === 0x90 && vel > 0) {
+              active[note] = tick;
+            } else if (active[note] != null) {
+              notes.push({ start: active[note], dur: Math.max(tpq / 4, tick - active[note]), midi: note });
+              delete active[note];
+            }
+          } else if (cmd === 0xc0 || cmd === 0xd0) {
+            pos += 1;
+          } else {
+            pos += 2;
+          }
+        }
+      }
+      pos = trkEnd;
+      if (notes.length) tracksNotes.push(notes);
+    }
+
+    if (!tracksNotes.length) throw new Error("MIDI 檔案中沒有偵測到音符");
+
+    var rhNotes = [], lhNotes = [];
+    if (tracksNotes.length >= 2) {
+      // Pick top 2 note-rich tracks; higher avg pitch = RH, lower = LH
+      tracksNotes.sort(function(a, b) { return b.length - a.length; });
+      var t0 = tracksNotes[0], t1 = tracksNotes[1];
+      var avg0 = t0.reduce(function(s, n) { return s + n.midi; }, 0) / t0.length;
+      var avg1 = t1.reduce(function(s, n) { return s + n.midi; }, 0) / t1.length;
+      if (avg0 >= avg1) { rhNotes = t0; lhNotes = t1; } else { rhNotes = t1; lhNotes = t0; }
+    } else {
+      tracksNotes[0].forEach(function(n) {
+        if (n.midi >= 60) rhNotes.push(n); else lhNotes.push(n);
+      });
+    }
+
+    var beatsPerMeasure = tsNum * (4 / tsDen);
+    var ticksPerMeasure = tpq * beatsPerMeasure;
+    var maxTick = 0;
+    rhNotes.concat(lhNotes).forEach(function(n) { if (n.start + n.dur > maxTick) maxTick = n.start + n.dur; });
+    var totalMeasures = Math.min(120, Math.max(1, Math.ceil(maxTick / ticksPerMeasure)));
+
+    function quantizeHandMeasure(notes, mStartTick) {
+      var mEndTick = mStartTick + ticksPerMeasure;
+      var inM = notes.filter(function(n) { return n.start >= mStartTick - tpq * 0.1 && n.start < mEndTick - tpq * 0.1; });
+      if (!inM.length) return [{ m: [], b: beatsPerMeasure }];
+      var grid = {};
+      inM.forEach(function(n) {
+        var relBeat = Math.max(0, Math.round(((n.start - mStartTick) / tpq) * 4) / 4);
+        if (relBeat >= beatsPerMeasure) return;
+        if (!grid[relBeat]) grid[relBeat] = [];
+        grid[relBeat].push(n);
+      });
+      var positions = Object.keys(grid).map(Number).sort(function(a, b) { return a - b; });
+      var out = [];
+      var cur = 0;
+      positions.forEach(function(p, idx) {
+        if (p - cur >= 0.25) out.push({ m: [], b: Math.round((p - cur) * 4) / 4 });
+        var nextPos = idx + 1 < positions.length ? positions[idx + 1] : beatsPerMeasure;
+        var maxDur = Math.max(0.25, Math.round((nextPos - p) * 4) / 4);
+        var mids = grid[p].map(function(x) { return x.midi; });
+        out.push(normalizeEvent({ m: mids, b: maxDur }));
+        cur = p + maxDur;
+      });
+      if (beatsPerMeasure - cur >= 0.25) out.push({ m: [], b: Math.round((beatsPerMeasure - cur) * 4) / 4 });
+      return out.length ? out : [{ m: [], b: beatsPerMeasure }];
+    }
+
+    var measures = [];
+    for (var mi = 0; mi < totalMeasures; mi++) {
+      var stTick = mi * ticksPerMeasure;
+      measures.push({
+        num: mi + 1,
+        rh: quantizeHandMeasure(rhNotes, stTick),
+        lh: quantizeHandMeasure(lhNotes, stTick)
+      });
+    }
+    return normalizeScore({
+      title: fallbackTitle || "MIDI 匯入樂譜",
+      subtitle: "由 MIDI 自動轉換雙手簡譜",
+      key: keyName,
+      timeSig: tsNum + "/" + tsDen,
+      bpm: bpm,
+      measures: measures
+    });
+  }
+
+  function handleScoreFile(file) {
+    if (!file) return;
+    var name = file.name || "匯入樂譜";
+    var baseTitle = name.replace(/\.[^.]+$/, "");
+    setStatus("fileStatus", "正在解析「" + name + "」…", "");
+
+    var reader = new FileReader();
+    if (/\.mid$|\.midi$/i.test(name)) {
+      reader.onload = function() {
+        try {
+          currentScore = parseMidiFile(reader.result, baseTitle);
+          prefs.transpose = 0;
+          selectedEv = null;
+          renderSheet();
+          setStatus("fileStatus", "✅ 已精準轉成雙手簡譜（共 " + currentScore.measures.length + " 小節）！", "ok");
+          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) {
+          setStatus("fileStatus", "MIDI 解析失敗：" + err.message, "err");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    } else if (/\.mxl$/i.test(name)) {
+      reader.onload = function() {
+        extractMxlToXmlString(reader.result).then(function(xmlStr) {
+          currentScore = parseMusicXML(xmlStr, baseTitle);
+          prefs.transpose = 0;
+          selectedEv = null;
+          renderSheet();
+          setStatus("fileStatus", "✅ 已從 .mxl 精準轉成雙手簡譜（共 " + currentScore.measures.length + " 小節）！", "ok");
+          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+        }).catch(function(err) {
+          setStatus("fileStatus", ".mxl 解析失敗：" + err.message, "err");
+        });
+      };
+      reader.readAsArrayBuffer(file);
+    } else {
+      reader.onload = function() {
+        try {
+          currentScore = parseMusicXML(String(reader.result || ""), baseTitle);
+          prefs.transpose = 0;
+          selectedEv = null;
+          renderSheet();
+          setStatus("fileStatus", "✅ 已從 MusicXML 精準轉成雙手簡譜（共 " + currentScore.measures.length + " 小節）！", "ok");
+          document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) {
+          setStatus("fileStatus", "MusicXML 解析失敗：" + err.message, "err");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+  }
+
+  // ===== Library & Demo UI =====
+  function renderDemos() {
+    var g = document.getElementById("demoGrid");
+    g.innerHTML = DEMOS.map(function(d, idx) {
+      return '<button type="button" class="demo-card" data-demo="' + idx + '">' +
+        '<b>🎹 ' + esc(d.title) + '</b>' +
+        '<span>1=' + esc(d.key) + '・' + esc(d.timeSig) + '・' + d.measures.length + ' 小節</span>' +
+      '</button>';
+    }).join("");
+  }
+
+  function renderLibrary() {
+    var box = document.getElementById("libList");
+    if (!library.length) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    box.classList.remove("hidden");
+    box.innerHTML = '<span class="ctrl-lbl" style="align-self:center">📚 我的譜庫：</span>' + library.map(function(sc, idx) {
+      var isOn = sc.id === currentScore.id;
+      return '<div class="lib-item' + (isOn ? ' on' : '') + '" data-lib-load="' + idx + '">' +
+        '<span>' + esc(sc.title) + ' (' + sc.measures.length + '小節)</span>' +
+        '<button type="button" class="lib-del" data-lib-del="' + idx + '" title="刪除">✕</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  function applyTheme() {
+    var isDark = prefs.theme === "dark";
+    document.body.classList.toggle("dark", isDark);
+    document.getElementById("btnTheme").textContent = isDark ? "☀️ 淺色" : "🌙 深色";
+  }
+
+  function copyPromptWithFeedback(statusId) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(AI_PROMPT_TEXT).then(function() {
+        setStatus(statusId, "✅ 已複製「免 API Key 轉譜指令」！直接貼給任何 AI 並附上五線譜圖片，再把回傳的 JSON 貼到「✏️ 範例／貼上簡譜」即可。", "ok");
+      }).catch(function() {
+        fallbackCopy(statusId);
+      });
+    } else {
+      fallbackCopy(statusId);
+    }
+  }
+  function fallbackCopy(statusId) {
+    var ta = document.createElement("textarea");
+    ta.value = AI_PROMPT_TEXT;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+    setStatus(statusId, "✅ 已複製「免 API Key 轉譜指令」！", "ok");
+  }
+
+  // ===== Event Bindings =====
+  document.getElementById("btnTheme").addEventListener("click", function() {
+    prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+    savePrefs(); applyTheme();
+  });
+  document.getElementById("btnPrint").addEventListener("click", function() {
+    stopPlayback();
+    window.print();
+  });
+
+  document.getElementById("inputNav").addEventListener("click", function(e) {
+    var btn = e.target.closest("[data-tab]");
+    if (!btn) return;
+    var tab = btn.getAttribute("data-tab");
+    document.querySelectorAll("#inputNav .nav-tab").forEach(function(b) {
+      var on = b.getAttribute("data-tab") === tab;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.getElementById("paneImage").classList.toggle("hidden", tab !== "image");
+    document.getElementById("paneFile").classList.toggle("hidden", tab !== "file");
+    document.getElementById("paneEdit").classList.toggle("hidden", tab !== "edit");
+  });
+
+  // API Key settings
+  document.getElementById("apiKeyInput").value = apiCfg.key;
+  document.getElementById("apiModelSelect").value = apiCfg.model;
+  document.getElementById("btnToggleApi").addEventListener("click", function() {
+    document.getElementById("apiBox").classList.toggle("hidden");
+  });
+  document.getElementById("btnSaveApi").addEventListener("click", function() {
+    apiCfg.key = document.getElementById("apiKeyInput").value.trim();
+    apiCfg.model = document.getElementById("apiModelSelect").value;
+    saveApiCfg();
+    document.getElementById("apiBox").classList.add("hidden");
+    setStatus("aiStatus", apiCfg.key ? "✅ API Key 已儲存在本機瀏覽器（模型：" + apiCfg.model + "）" : "已清除 API Key", "ok");
+  });
+  document.getElementById("btnCopyPrompt").addEventListener("click", function() { copyPromptWithFeedback("aiStatus"); });
+  document.getElementById("btnCopyPrompt2").addEventListener("click", function() { copyPromptWithFeedback("editStatus"); });
+
+  // Upload dropzone & paste
+  var imgIn = document.getElementById("imgFileInput");
+  var camIn = document.getElementById("camFileInput");
+  var imgDz = document.getElementById("imgDropzone");
+  document.getElementById("btnPickFiles").addEventListener("click", function(e) { e.stopPropagation(); imgIn.value = ""; imgIn.click(); });
+  document.getElementById("btnTakePhoto").addEventListener("click", function(e) { e.stopPropagation(); camIn.value = ""; camIn.click(); });
+  imgDz.addEventListener("click", function() { imgIn.value = ""; imgIn.click(); });
+  imgDz.addEventListener("dragover", function(e) { e.preventDefault(); imgDz.classList.add("dragover"); });
+  imgDz.addEventListener("dragleave", function() { imgDz.classList.remove("dragover"); });
+  imgDz.addEventListener("drop", function(e) { e.preventDefault(); imgDz.classList.remove("dragover"); handleUploadFiles(e.dataTransfer.files); });
+  imgIn.addEventListener("change", function() { handleUploadFiles(imgIn.files); });
+  camIn.addEventListener("change", function() { handleUploadFiles(camIn.files); });
+  window.addEventListener("paste", function(e) {
+    var items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    var imgs = [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf("image/") === 0) {
+        var f = items[i].getAsFile();
+        if (f) imgs.push(f);
+      }
+    }
+    if (imgs.length) {
+      handleUploadFiles(imgs);
+      setStatus("aiStatus", "已從剪貼簿貼上 " + imgs.length + " 張樂譜截圖，按「✨ 開始 AI 辨識成雙手簡譜」即可轉換！", "ok");
+    }
+  });
+  document.getElementById("uploadFileList").addEventListener("click", function(e) {
+    var del = e.target.closest("[data-fdel]");
+    if (!del) return;
+    uploadedFiles.splice(Number(del.getAttribute("data-fdel")), 1);
+    renderUploadList();
+  });
+  document.getElementById("btnClearFiles").addEventListener("click", function() {
+    uploadedFiles = []; renderUploadList(); setStatus("aiStatus", "", "");
+  });
+  document.getElementById("btnRunAi").addEventListener("click", runAiRecognition);
+
+  // MusicXML / MIDI dropzone
+  var scIn = document.getElementById("scoreFileInput");
+  var scDz = document.getElementById("scoreDropzone");
+  document.getElementById("btnPickScore").addEventListener("click", function(e) { e.stopPropagation(); scIn.value = ""; scIn.click(); });
+  scDz.addEventListener("click", function() { scIn.value = ""; scIn.click(); });
+  scDz.addEventListener("dragover", function(e) { e.preventDefault(); scDz.classList.add("dragover"); });
+  scDz.addEventListener("dragleave", function() { scDz.classList.remove("dragover"); });
+  scDz.addEventListener("drop", function(e) { e.preventDefault(); scDz.classList.remove("dragover"); if (e.dataTransfer.files[0]) handleScoreFile(e.dataTransfer.files[0]); });
+  scIn.addEventListener("change", function() { if (scIn.files[0]) handleScoreFile(scIn.files[0]); });
+
+  // Demos & paste JSON
+  document.getElementById("demoGrid").addEventListener("click", function(e) {
+    var card = e.target.closest("[data-demo]");
+    if (!card) return;
+    stopPlayback();
+    currentScore = deepClone(DEMOS[Number(card.getAttribute("data-demo"))]);
+    prefs.transpose = 0;
+    selectedEv = null;
+    document.getElementById("noteEditor").classList.add("hidden");
+    renderSheet(); renderLibrary();
+    setStatus("editStatus", "✅ 已載入示範曲《" + currentScore.title + "》", "ok");
+    document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("btnApplyPaste").addEventListener("click", function() {
+    var raw = document.getElementById("pasteScoreInput").value;
+    if (!raw.trim()) { setStatus("editStatus", "請先貼上 JSON 樂譜資料。", "err"); return; }
+    try {
+      var parsed = extractJsonFromText(raw);
+      currentScore = normalizeScore(parsed);
+      prefs.transpose = 0;
+      selectedEv = null;
+      renderSheet(); renderLibrary();
+      setStatus("editStatus", "✅ 套用成功！共 " + currentScore.measures.length + " 小節雙手簡譜。", "ok");
+      document.getElementById("sheetPaper").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      setStatus("editStatus", "JSON 格式不正確：" + err.message, "err");
+    }
+  });
+  document.getElementById("btnLoadCurrentJson").addEventListener("click", function() {
+    document.getElementById("pasteScoreInput").value = JSON.stringify(currentScore, null, 2);
+    setStatus("editStatus", "已載入目前曲譜原始碼，修改後按「套用並產生雙手簡譜」即可更新。", "");
+  });
+  document.getElementById("btnNewBlank").addEventListener("click", function() {
+    stopPlayback();
+    currentScore = normalizeScore({
+      title: "空白雙手譜",
+      subtitle: "點任一音符開始編輯",
+      key: "C", timeSig: "4/4", bpm: 88,
+      measures: [1,2,3,4].map(function(n) {
+        return { num:n, rh:[{m:[60],b:1},{m:[62],b:1},{m:[64],b:1},{m:[65],b:1}], lh:[{m:[48,55],b:2},{m:[48,55],b:2}] };
+      })
+    });
+    prefs.transpose = 0; selectedEv = null;
+    renderSheet(); renderLibrary();
+  });
+
+  // Control buttons
+  document.getElementById("scoreTitleInput").addEventListener("input", function(e) {
+    currentScore.title = e.target.value;
+    document.getElementById("sheetTitle").textContent = currentScore.title || "未命名樂譜";
+    saveCur();
+  });
+  document.querySelectorAll("[data-solfege]").forEach(function(b) {
+    b.addEventListener("click", function() { prefs.solfege = b.getAttribute("data-solfege"); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
+  });
+  document.querySelectorAll("[data-handview]").forEach(function(b) {
+    b.addEventListener("click", function() { prefs.handView = b.getAttribute("data-handview"); savePrefs(); renderSheet(); });
+  });
+  document.querySelectorAll("[data-mpr]").forEach(function(b) {
+    b.addEventListener("click", function() { prefs.mpr = Number(b.getAttribute("data-mpr")); savePrefs(); renderSheet(); });
+  });
+  document.querySelectorAll("[data-nsize]").forEach(function(b) {
+    b.addEventListener("click", function() { prefs.noteSize = Number(b.getAttribute("data-nsize")); savePrefs(); renderSheet(); });
+  });
+  document.getElementById("btnTransDown").addEventListener("click", function() { prefs.transpose = Math.max(-11, prefs.transpose - 1); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
+  document.getElementById("btnTransUp").addEventListener("click", function() { prefs.transpose = Math.min(11, prefs.transpose + 1); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
+  document.getElementById("btnTransReset").addEventListener("click", function() { prefs.transpose = 0; savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
+
+  document.getElementById("btnPlay").addEventListener("click", function() { startPlayback(0); });
+  document.getElementById("btnStop").addEventListener("click", stopPlayback);
+  document.getElementById("bpmSlider").addEventListener("input", function(e) {
+    currentScore.bpm = Number(e.target.value);
+    document.getElementById("bpmLabel").textContent = currentScore.bpm;
+    document.getElementById("sheetBpmText").textContent = "♩ = " + currentScore.bpm;
+    saveCur();
+  });
+  document.getElementById("btnMuteRh").addEventListener("click", function() { prefs.muteRh = !prefs.muteRh; savePrefs(); syncControlButtons(); });
+  document.getElementById("btnMuteLh").addEventListener("click", function() { prefs.muteLh = !prefs.muteLh; savePrefs(); syncControlButtons(); });
+  document.getElementById("btnMetro").addEventListener("click", function() { prefs.metro = !prefs.metro; savePrefs(); syncControlButtons(); });
+
+  document.getElementById("btnAddMeasure").addEventListener("click", function() {
+    var ts = parseTimeSig(currentScore.timeSig);
+    currentScore.measures.push({
+      num: currentScore.measures.length + 1,
+      rh: [{ m: [], b: ts.beats }],
+      lh: [{ m: [], b: ts.beats }]
+    });
+    renderSheet();
+  });
+
+  // Save to library & backup
+  document.getElementById("btnSaveLib").addEventListener("click", function() {
+    var copy = deepClone(currentScore);
+    if (!copy.id || copy.id.indexOf("demo-") === 0) copy.id = "sc-" + Date.now();
+    currentScore.id = copy.id;
+    var idx = library.findIndex(function(x) { return x.id === copy.id; });
+    if (idx >= 0) library[idx] = copy; else library.unshift(copy);
+    saveLib(); saveCur(); renderLibrary();
+    setStatus("aiStatus", "✅ 已將《" + copy.title + "》存進本機譜庫！", "ok");
+  });
+  document.getElementById("libList").addEventListener("click", function(e) {
+    var del = e.target.closest("[data-lib-del]");
+    if (del) {
+      e.stopPropagation();
+      var di = Number(del.getAttribute("data-lib-del"));
+      library.splice(di, 1);
+      saveLib(); renderLibrary();
+      return;
+    }
+    var item = e.target.closest("[data-lib-load]");
+    if (!item) return;
+    stopPlayback();
+    currentScore = deepClone(library[Number(item.getAttribute("data-lib-load"))]);
+    prefs.transpose = 0; selectedEv = null;
+    renderSheet(); renderLibrary();
+  });
+  document.getElementById("btnExportJson").addEventListener("click", function() {
+    var payload = { app: "轉譜", version: "v1.0", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "zhuanpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+  });
+  var impIn = document.getElementById("importJsonInput");
+  document.getElementById("btnImportJson").addEventListener("click", function() { impIn.value = ""; impIn.click(); });
+  impIn.addEventListener("change", function() {
+    var f = impIn.files && impIn.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function() {
+      try {
+        var d = JSON.parse(String(r.result || ""));
+        if (d.currentScore) currentScore = normalizeScore(d.currentScore);
+        else if (d.measures) currentScore = normalizeScore(d);
+        if (Array.isArray(d.library)) { library = d.library.map(normalizeScore); saveLib(); }
+        renderSheet(); renderLibrary();
+        setStatus("aiStatus", "✅ 已還原備份曲譜！", "ok");
+      } catch (err) {
+        setStatus("aiStatus", "匯入失敗：請選擇轉譜匯出的 JSON 備份檔", "err");
+      }
+    };
+    r.readAsText(f, "utf-8");
+  });
+
+  // Sheet click interactions (edit note or play from measure)
+  document.getElementById("sheetBody").addEventListener("click", function(e) {
+    var playBtn = e.target.closest("[data-play-from]");
+    if (playBtn) {
+      startPlayback(Number(playBtn.getAttribute("data-play-from")));
+      return;
+    }
+    var evEl = e.target.closest(".jp-ev");
+    if (!evEl) return;
+    openEditor(Number(evEl.getAttribute("data-mi")), evEl.getAttribute("data-hand"), Number(evEl.getAttribute("data-ei")));
+  });
+
+  // Note editor clicks
+  document.getElementById("edClose").addEventListener("click", closeEditor);
+  document.getElementById("edPreviewSound").addEventListener("click", function() {
+    var ev = getSelectedEvent();
+    if (!ev || !ev.m.length) return;
+    ev.m.forEach(function(mid) { playPianoNote(mid + prefs.transpose, Math.max(0.35, ev.b * 0.5), 0.18); });
+  });
+  document.getElementById("edChordBar").addEventListener("click", function(e) {
+    var b = e.target.closest("[data-ed-cidx]");
+    if (!b || !selectedEv) return;
+    selectedEv.chordIdx = Number(b.getAttribute("data-ed-cidx"));
+    refreshEditorUI();
+  });
+  document.querySelectorAll("[data-ed-deg]").forEach(function(b) {
+    b.addEventListener("click", function() { updateSelectedNotePitch(Number(b.getAttribute("data-ed-deg")), null, null); });
+  });
+  document.querySelectorAll("[data-ed-acc]").forEach(function(b) {
+    b.addEventListener("click", function() { updateSelectedNotePitch(null, Number(b.getAttribute("data-ed-acc")), null); });
+  });
+  document.querySelectorAll("[data-ed-oct]").forEach(function(b) {
+    b.addEventListener("click", function() { updateSelectedNotePitch(null, null, Number(b.getAttribute("data-ed-oct"))); });
+  });
+  document.querySelectorAll("[data-ed-dur]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      var ev = getSelectedEvent(); if (!ev) return;
+      ev.b = Number(b.getAttribute("data-ed-dur"));
+      renderSheet(); refreshEditorUI();
+    });
+  });
+  document.getElementById("edToggleTie").addEventListener("click", function() {
+    var ev = getSelectedEvent(); if (!ev) return;
+    ev.tie = !ev.tie;
+    renderSheet(); refreshEditorUI();
+  });
+  document.getElementById("edAddChordNote").addEventListener("click", function() {
+    var ev = getSelectedEvent(); if (!ev) return;
+    var base = ev.m.length ? ev.m[ev.m.length - 1] + 4 : (selectedEv.hand === "rh" ? 60 : 48);
+    base = Math.min(108, base);
+    if (ev.m.indexOf(base) < 0) ev.m.push(base);
+    ev.m.sort(function(a, b) { return a - b; });
+    selectedEv.chordIdx = ev.m.indexOf(base);
+    playPianoNote(base + prefs.transpose, 0.4, 0.18);
+    renderSheet(); refreshEditorUI();
+  });
+  document.getElementById("edDelChordNote").addEventListener("click", function() {
+    var ev = getSelectedEvent(); if (!ev || ev.m.length <= 1) return;
+    ev.m.splice(selectedEv.chordIdx, 1);
+    selectedEv.chordIdx = Math.max(0, selectedEv.chordIdx - 1);
+    renderSheet(); refreshEditorUI();
+  });
+  document.getElementById("edInsertBefore").addEventListener("click", function() {
+    if (!selectedEv) return;
+    var arr = currentScore.measures[selectedEv.mi][selectedEv.hand];
+    arr.splice(selectedEv.ei, 0, { m: [selectedEv.hand === "rh" ? 60 : 48], b: 1 });
+    renderSheet(); refreshEditorUI();
+  });
+  document.getElementById("edInsertAfter").addEventListener("click", function() {
+    if (!selectedEv) return;
+    var arr = currentScore.measures[selectedEv.mi][selectedEv.hand];
+    arr.splice(selectedEv.ei + 1, 0, { m: [selectedEv.hand === "rh" ? 60 : 48], b: 1 });
+    selectedEv.ei += 1;
+    renderSheet(); refreshEditorUI();
+  });
+  document.getElementById("edDelEvent").addEventListener("click", function() {
+    if (!selectedEv) return;
+    var arr = currentScore.measures[selectedEv.mi][selectedEv.hand];
+    if (arr.length <= 1) { arr[0] = { m: [], b: parseTimeSig(currentScore.timeSig).beats }; }
+    else { arr.splice(selectedEv.ei, 1); selectedEv.ei = Math.max(0, selectedEv.ei - 1); }
+    renderSheet(); refreshEditorUI();
+  });
+  document.getElementById("edDelMeasure").addEventListener("click", function() {
+    if (!selectedEv || currentScore.measures.length <= 1) return;
+    currentScore.measures.splice(selectedEv.mi, 1);
+    currentScore.measures.forEach(function(m, idx) { m.num = idx + 1; });
+    closeEditor();
+  });
+
+  window.addEventListener("resize", function() { renderSheet(); });
+
+  // Init
+  applyTheme();
+  renderDemos();
+  renderLibrary();
+  renderSheet();
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  }
+})();
+</script>
+</body>
+</html>
