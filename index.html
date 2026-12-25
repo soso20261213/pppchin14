@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14224a">
-<meta name="app-version" content="v2.0">
+<meta name="app-version" content="v2.1">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon-192-v1.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
@@ -32,14 +32,14 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
   --bg:#f6f2e8;--card:#fffdf8;--tray:#eee5d6;--ink:#2f2922;--sub:#6f6455;--line:#dfd6c6;
   --accent:#1e3168;--accent-warm:#b4432a;--accent-soft:rgba(180,67,42,.11);
   --ok:#137333;--ok-bg:#e6f4ea;--err:#c5221f;--err-bg:#fdecea;
-  --rh:#1e3168;--lh:#7c4a1d;--chord:#b4432a;--play-bg:#ffe9a8;--play-border:#d97706;
+  --rh:#1e3168;--rh-bg:#edf4ff;--lh:#7c4a1d;--chord:#b4432a;--play-bg:#ffe9a8;--play-border:#d97706;
   --note-size:21px;
 }
 body.dark{
   --bg:#101522;--card:#192030;--tray:#232b3e;--ink:#eef1f7;--sub:#9ba3b4;--line:#31394d;
   --accent:#d99a3a;--accent-warm:#d95b43;--accent-soft:rgba(217,91,67,.18);
   --ok:#26c281;--ok-bg:rgba(38,194,129,.16);--err:#ff6b6b;--err-bg:rgba(255,107,107,.16);
-  --rh:#9ec5ff;--lh:#f3be83;--chord:#ff8a65;--play-bg:rgba(245,158,11,.28);--play-border:#fbbf24;
+  --rh:#9ec5ff;--rh-bg:rgba(110,164,255,.13);--lh:#f3be83;--chord:#ff8a65;--play-bg:rgba(245,158,11,.28);--play-border:#fbbf24;
 }
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:15.5px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -150,7 +150,8 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 
 .hand-lane{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;padding:12px 6px 12px;min-height:62px;position:relative;overflow-x:auto;scrollbar-width:none}
 .hand-lane::-webkit-scrollbar{display:none}
-.hand-lane.rh-lane{border-bottom:1px dashed var(--line)}
+.hand-lane.rh-lane{border-bottom:1px dashed var(--line);background:var(--rh-bg)}
+.sheet-paper.no-rh-tint .hand-lane.rh-lane{background:transparent}
 .hand-lane.lh-lane{padding-top:11px;padding-bottom:13px}
 .hand-lane.solo-lane{border-bottom:0}
 
@@ -221,6 +222,8 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   .jp-ev{border-color:transparent!important;background:transparent!important}
   .jp-acc{color:#000!important}
   .sys-hand-tag{background:transparent!important;color:#333!important;border:1px solid #999}
+  .hand-lane.rh-lane{background:#eef4ff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet-paper.no-rh-tint .hand-lane.rh-lane{background:transparent!important}
   .legend-note{color:#555!important}
 }
 </style>
@@ -294,7 +297,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     <div class="brand">
       <img src="icon-192-v1.png" alt="轉譜">
       <h1>轉譜</h1>
-      <span class="ver">v2.0</span>
+      <span class="ver">v2.1</span>
       <span class="brand-sub">924 首鋼琴雙手簡譜＋和弦資料庫</span>
     </div>
     <div class="top-tools">
@@ -402,6 +405,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
         <button type="button" class="btn sm" data-handview="rh">只看右手</button>
         <button type="button" class="btn sm" data-handview="lh">只看左手</button>
         <button type="button" class="btn sm on" id="btnToggleChords">和弦標記</button>
+        <button type="button" class="btn sm on" id="btnToggleRhTint">右手底色</button>
       </div>
       <div class="ctrl-sep"></div>
       <div class="ctrl-group">
@@ -579,6 +583,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     transpose: 0,
     handView: "both",
     showChords: true,
+    rhTint: true,
     mpr: 4,
     noteSize: 21,
     muteRh: false,
@@ -948,6 +953,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
       '</div>';
     }
     document.getElementById("sheetBody").innerHTML = html;
+    document.getElementById("sheetPaper").classList.toggle("no-rh-tint", !prefs.rhTint);
     syncControlButtons();
   }
 
@@ -958,6 +964,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     document.querySelectorAll("[data-mpr]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-mpr")) === prefs.mpr); });
     document.querySelectorAll("[data-nsize]").forEach(function(b) { b.classList.toggle("on", Number(b.getAttribute("data-nsize")) === prefs.noteSize); });
     document.getElementById("btnToggleChords").classList.toggle("on", !!prefs.showChords);
+    document.getElementById("btnToggleRhTint").classList.toggle("on", !!prefs.rhTint);
     var trBtn = document.getElementById("btnTransReset");
     trBtn.textContent = prefs.transpose === 0 ? "原調" : ((prefs.transpose > 0 ? "+" : "") + prefs.transpose + " 半音");
     trBtn.classList.toggle("on", prefs.transpose !== 0);
@@ -1785,6 +1792,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
   document.querySelectorAll("[data-mpr]").forEach(function(b) { b.addEventListener("click", function() { prefs.mpr = Number(b.getAttribute("data-mpr")); savePrefs(); renderSheet(); }); });
   document.querySelectorAll("[data-nsize]").forEach(function(b) { b.addEventListener("click", function() { prefs.noteSize = Number(b.getAttribute("data-nsize")); savePrefs(); renderSheet(); }); });
   document.getElementById("btnToggleChords").addEventListener("click", function() { prefs.showChords = !prefs.showChords; savePrefs(); renderSheet(); });
+  document.getElementById("btnToggleRhTint").addEventListener("click", function() { prefs.rhTint = !prefs.rhTint; savePrefs(); renderSheet(); });
   document.getElementById("btnTransDown").addEventListener("click", function() { prefs.transpose = Math.max(-11, prefs.transpose - 1); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
   document.getElementById("btnTransUp").addEventListener("click", function() { prefs.transpose = Math.min(11, prefs.transpose + 1); savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
   document.getElementById("btnTransReset").addEventListener("click", function() { prefs.transpose = 0; savePrefs(); renderSheet(); if (selectedEv) refreshEditorUI(); });
@@ -1818,7 +1826,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     prefs.transpose = 0; selectedEv = null; renderSheet(); renderLibrary();
   });
   document.getElementById("btnExportJson").addEventListener("click", function() {
-    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.0", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
+    var blob = new Blob([JSON.stringify({ app: "轉譜", version: "v2.1", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a"); a.href = url; a.download = "zhuanpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
