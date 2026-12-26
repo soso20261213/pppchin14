@@ -21,10 +21,10 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14224a">
-<meta name="app-version" content="v2.6">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" href="icon-192-v2.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<meta name="app-version" content="v2.7">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" href="icon-192-v3.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
 <title>簡譜｜924 首鋼琴雙手簡譜＋和弦查詢</title>
 <style>
 *{box-sizing:border-box}
@@ -315,9 +315,9 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
 <div class="wrap">
   <header class="topbar no-print">
     <div class="brand">
-      <img src="icon-192-v2.png" alt="簡譜">
+      <img src="icon-192-v3.png" alt="簡譜">
       <h1>簡譜</h1>
-      <span class="ver">v2.6</span>
+      <span class="ver">v2.7</span>
       <span class="brand-sub">924 首自有鋼琴雙手簡譜＋和弦庫</span>
     </div>
     <div class="top-tools">
@@ -2030,7 +2030,7 @@ body.dark .sys-hand-tag.lh{background:rgba(243,190,131,.15)}
     prefs.transpose = 0; selectedEv = null; renderSheet(); renderLibrary();
   });
   document.getElementById("btnExportJson").addEventListener("click", function() {
-    var blob = new Blob([JSON.stringify({ app: "簡譜", version: "v2.6", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
+    var blob = new Blob([JSON.stringify({ app: "簡譜", version: "v2.7", exportedAt: new Date().toISOString(), currentScore: currentScore, library: library }, null, 2)], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a"); a.href = url; a.download = "jianpu-backup-" + new Date().toISOString().slice(0,10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
